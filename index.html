@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RankGreed — IT Job Assessment & Mock Test Platform</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --card: #111c33;
+      --card-2: #16233f;
+      --border: #243554;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.16);
+      --radius: 14px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: radial-gradient(circle at top right, #122447 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 13, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061021;
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+
+    .logo-text {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-text span { color: var(--accent); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #051120;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+
+    .btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      width: 100%;
+      padding: 11px 16px;
+    }
+    .btn-google:hover:not(:disabled) { background: #f1f5f9; }
+
+    .btn-success {
+      background: var(--emerald);
+      color: #04150e;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-warn {
+      background: var(--amber-bg);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-purple {
+      background: var(--purple-bg);
+      color: #e9d5ff;
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .btn-danger {
+      background: var(--rose-bg);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+    .toast {
+      background: #0b1528;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Container */
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Homepage */
+    .hero-card {
+      background: linear-gradient(135deg, rgba(17, 28, 51, 0.96), rgba(15, 23, 42, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 34px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-card { grid-template-columns: 1fr; padding: 26px 22px; }
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero-card h1 {
+      font-size: clamp(30px, 4.4vw, 46px);
+      line-height: 1.12;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 24px;
+      max-width: 620px;
+    }
+
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero-panel {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .hero-panel h3 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .hero-panel ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    /* Logged-in Homepage Mock Test History Section */
+    .history-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    table.history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    table.history-table th,
+    table.history-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.history-table th {
+      background: var(--card-2);
+      color: #cbd5e1;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 800;
+    }
+
+    table.history-table tr:last-child td { border-bottom: none; }
+
+    .empty-history {
+      padding: 22px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .feat-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .feat-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Auth Card */
+    .auth-box {
+      max-width: 500px;
+      margin: 18px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: var(--card-2); color: var(--text); }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 14px 0;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .oauth-cfg {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Dashboard */
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .track-grid { grid-template-columns: 1fr; }
+    }
+
+    .track-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .track-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .track-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .track-card h3 { font-size: 20px; }
+    .track-card p { font-size: 13.5px; color: var(--muted); }
+
+    .track-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 8px;
+    }
+    .track-meta span {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .track-card .btn { margin-top: auto; }
+
+    /* Exam Workspace */
+    .exam-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .timer-pill.warn { color: #fcd34d; border-color: var(--amber); }
+    .timer-pill.danger { color: #fda4af; border-color: var(--rose); }
+
+    .exam-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .exam-grid { grid-template-columns: 1fr; }
+    }
+
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .q-head {
+      background: var(--surface);
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topic-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.16);
+      color: #c7d2fe;
+    }
+
+    .q-body { padding: 22px; }
+    .q-text { font-size: 16.5px; font-weight: 600; margin-bottom: 14px; white-space: pre-wrap; }
+
+    .code-box {
+      background: #060b14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      white-space: pre;
+    }
+
+    .opts { display: flex; flex-direction: column; gap: 10px; }
+
+    .opt-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+    .opt-item:hover { border-color: #3b527e; }
+    .opt-item.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .opt-item.selected .opt-key {
+      background: var(--accent);
+      color: #051120;
+      border-color: var(--accent);
+    }
+
+    .q-foot {
+      background: var(--surface);
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .palette-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 12px 0 14px;
+    }
+
+    .p-btn {
+      height: 35px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .p-btn.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .p-btn.ans { background: var(--emerald); color: #05160f; border-color: var(--emerald); }
+    .p-btn.not-ans { background: var(--rose-bg); color: #fda4af; border-color: rgba(244,63,94,0.45); }
+    .p-btn.rev { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .p-btn.ans-rev { background: var(--purple); color: #fff; border: 2px solid var(--emerald); }
+
+    /* Results */
+    .res-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+    .rev-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin-bottom: 10px;
+    }
+    .rev-card.ok { border-left: 4px solid var(--emerald); }
+    .rev-card.bad { border-left: 4px solid var(--rose); }
+    .rev-card.skip { border-left: 4px solid #64748b; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .modal-h {
+      background: var(--surface);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+    }
+    .modal-b { padding: 18px; font-size: 14px; color: #e2e8f0; }
+    .modal-f {
+      background: var(--surface);
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-wrap" onclick="go('home')">
+        <div class="logo-mark">RG</div>
+        <div class="logo-text">Rank<span>Greed</span></div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-sm" id="navHomeBtn" onclick="go('home')">Home</button>
+        <button class="btn btn-ghost btn-sm" id="navDashBtn" onclick="go('dashboard')">Dashboard</button>
+        <div class="user-chip hidden" id="userChip">
+          <span class="user-dot"></span>
+          <span id="userChipLabel">Candidate</span>
+        </div>
+        <button class="btn btn-ghost btn-sm hidden" id="logoutBtn" onclick="signOutUser()">Logout</button>
+        <button class="btn btn-ghost btn-sm" id="topLoginBtn" onclick="go('auth', 'login')">Login</button>
+        <button class="btn btn-primary btn-sm" id="topSignupBtn" onclick="go('auth', 'signup')">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <!-- 1. HOMEPAGE -->
+  <section id="view-home" class="wrap">
+    <div class="hero-card">
+      <div>
+        <span class="kicker" id="homeKicker">RankGreed • IT Placement &amp; Assessment Hub</span>
+        <h1 id="homeTitle">Let's prepare for IT job assessments.</h1>
+        <p id="homeSubtitle">
+          Practice full-length 50-question mock tests across Python, C++, C, Java, JavaScript, and DSA
+          under a strict 90-minute timer, then inspect your instant score and topic breakdown.
+        </p>
+        <div class="hero-btns" id="guestHeroBtns">
+          <button class="btn btn-primary" onclick="go('auth', 'signup')">Sign Up with Google</button>
+          <button class="btn btn-ghost" onclick="go('auth', 'login')">Login</button>
+        </div>
+        <div class="hero-btns hidden" id="loggedInHeroBtns">
+          <button class="btn btn-primary" onclick="go('dashboard')">Go to Mock Test Dashboard</button>
+          <button class="btn btn-ghost" onclick="scrollToHistory()">View Taken Mock Tests</button>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <h3>Assessment Format</h3>
+        <ul>
+          <li>• <strong>6 Tracks:</strong> Python, C++, C, Java, JavaScript &amp; DSA</li>
+          <li>• <strong>50 Questions</strong> per separate language mock test</li>
+          <li>• <strong>90 Minutes</strong> countdown timer with question palette</li>
+          <li>• <strong>Instant Score</strong> &amp; review immediately on submit</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Shown on Homepage once someone is logged in: all mock tests taken with results & dates -->
+    <div class="history-panel hidden" id="loggedInHistorySection">
+      <div class="history-head">
+        <div>
+          <span class="kicker" style="margin-bottom:2px;">Your Mock Test Activity</span>
+          <h2 style="font-size:22px;" id="historyHeading">Mock Tests Taken — Results &amp; Dates</h2>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="go('dashboard')">Take Another Mock Test</button>
+      </div>
+      <div id="historyContent"></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="feat-card">
+        <h3>1. Sign Up / Login</h3>
+        <p>Authenticate with Google OAuth 2.0 or quick candidate credentials to enter your assessment dashboard.</p>
+      </div>
+      <div class="feat-card">
+        <h3>2. Pick a Track (50 Qs • 90m)</h3>
+        <p>Choose Python, C++, C, Java, JavaScript, or DSA—each with 50 distinct questions and a 90-minute timer.</p>
+      </div>
+      <div class="feat-card">
+        <h3>3. Instant Results &amp; Score</h3>
+        <p>Submit anytime or at timer completion to see your net score, accuracy, and question-by-question review.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. AUTHENTICATION (GOOGLE OAUTH 2.0 + EMAIL SIGN UP / LOGIN) -->
+  <section id="view-auth" class="wrap hidden">
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+        <button class="auth-tab" id="tabLogin" onclick="setAuthMode('login')">Login</button>
+      </div>
+
+      <button type="button" class="btn btn-google" onclick="triggerGoogleOAuth()">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.54-.2-2.27H12v4.51h6.47c-.28 1.5-1.12 2.77-2.38 3.62v3.01h3.85c2.25-2.07 3.55-5.12 3.55-8.77z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.85-3.01c-1.07.72-2.44 1.15-4.09 1.15-3.14 0-5.81-2.12-6.76-4.97H1.26v3.1C3.24 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.24 14.26A7.19 7.19 0 0 1 4.86 12c0-.79.14-1.56.38-2.26v-3.1H1.26A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.26 5.36l3.98-3.1z"/>
+          <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.7 1.26 6.64l3.98 3.1c.95-2.85 3.62-4.97 6.76-4.97z"/>
+        </svg>
+        <span id="googleBtnLabel">Continue with Google (OAuth 2.0)</span>
+      </button>
+
+      <div class="divider">OR</div>
+
+      <form id="authForm" onsubmit="submitAuthForm(event)">
+        <div class="field" id="nameField">
+          <label for="authName">Full Name</label>
+          <input id="authName" type="text" placeholder="e.g., Ajay Sharma" required />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input id="authEmail" type="email" placeholder="candidate@example.com" required />
+        </div>
+        <div class="field">
+          <label for="authPass">Password</label>
+          <input id="authPass" type="password" minlength="4" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;" id="authSubmitBtn">
+          Sign Up &amp; Open Dashboard
+        </button>
+      </form>
+
+      <div class="oauth-cfg">
+        <label for="googleClientIdInput" style="display:block;font-weight:700;color:#cbd5e1;margin-bottom:4px;">
+          Google OAuth 2.0 Client ID (Optional)
+        </label>
+        <input id="googleClientIdInput" type="text" placeholder="Paste Google Cloud OAuth Client ID (uses instant demo OAuth if blank)"
+          style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DASHBOARD (PYTHON, C++, C, JAVA, JAVASCRIPT, DSA) -->
+  <section id="view-dashboard" class="wrap hidden">
+    <div class="dash-top">
+      <div>
+        <span class="kicker">RankGreed Dashboard</span>
+        <h2 style="font-size:26px;" id="dashWelcome">Select a Mock Test Track</h2>
+        <p style="color:var(--muted);font-size:14px;">Every test contains 50 questions and a 90-minute timer (+2.00 correct / −0.50 wrong).</p>
+      </div>
+      <div id="lastScoreBadge" class="user-chip hidden"></div>
+    </div>
+
+    <div class="track-grid" id="trackGrid"></div>
+  </section>
+
+  <!-- 4. MOCK TEST WORKSPACE -->
+  <section id="view-exam" class="wrap hidden">
+    <div class="exam-bar">
+      <div>
+        <span class="kicker" style="margin-bottom:2px;" id="examTrackLabel">TRACK</span>
+        <h2 style="font-size:20px;" id="examHeading">50 Questions • 90 Minutes</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('rulesModal')">Rules</button>
+        <div class="timer-pill" id="timerPill">90:00</div>
+        <button class="btn btn-warn btn-sm" id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button class="btn btn-success btn-sm" onclick="openModal('submitModal')">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="exam-grid">
+      <div class="q-card">
+        <div class="q-head">
+          <div>
+            <strong id="qCounter">Question 1 of 50</strong>
+            <span class="topic-tag" id="qTopic" style="margin-left:8px;">Topic</span>
+          </div>
+          <span style="font-size:12px;color:var(--muted);">+2.00 / −0.50</span>
+        </div>
+        <div class="q-body">
+          <div class="q-text" id="qText"></div>
+          <pre class="code-box hidden" id="qCode"></pre>
+          <div class="opts" id="qOpts"></div>
+        </div>
+        <div class="q-foot">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="prevBtn" onclick="moveQ(-1)">Previous</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAns()">Clear</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-purple btn-sm" id="revBtn" onclick="toggleReview()">Mark Review</button>
+            <button class="btn btn-primary btn-sm" id="nextBtn" onclick="saveAndNext()">Save &amp; Next</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="palette-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;">Question Palette</strong>
+          <span style="font-size:12px;color:var(--muted);" id="palStats">0/50 Ans</span>
+        </div>
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--muted);">
+          <div><span style="color:var(--emerald);font-weight:800;">■</span> Answered</div>
+          <div><span style="color:var(--rose);font-weight:800;">■</span> Not Answered</div>
+          <div><span style="color:var(--purple);font-weight:800;">■</span> Marked Review</div>
+          <div><span style="color:#cbd5e1;font-weight:800;">□</span> Not Visited</div>
+        </div>
+        <button class="btn btn-success" style="width:100%;margin-top:14px;" onclick="openModal('submitModal')">
+          Submit &amp; View Results
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 5. RESULTS & SCORECARD -->
+  <section id="view-results" class="wrap hidden">
+    <div class="res-hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <span class="kicker">Assessment Result</span>
+          <h2 style="font-size:24px;" id="resTitle">Scorecard</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="go('dashboard')">Back to Dashboard</button>
+          <button class="btn btn-ghost btn-sm" onclick="go('home')">Home (All Tests)</button>
+          <button class="btn btn-ghost btn-sm" id="reattemptBtn">Reattempt Track</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="lbl">Net Score</div>
+          <div class="val" id="resScore" style="color:var(--accent);">0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Accuracy</div>
+          <div class="val" id="resAcc">0.0%</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Correct</div>
+          <div class="val" id="resCorrect" style="color:var(--emerald);">0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Incorrect</div>
+          <div class="val" id="resWrong" style="color:var(--rose);">0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Unattempted</div>
+          <div class="val" id="resSkip">0</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Time Taken</div>
+          <div class="val" id="resTime" style="font-size:18px;">00:00</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reviewContainer"></div>
+  </section>
+
+  <!-- RULES MODAL -->
+  <div class="modal-bg hidden" id="rulesModal">
+    <div class="modal-card">
+      <div class="modal-h">
+        <span>Mock Test Rules</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('rulesModal')">✕</button>
+      </div>
+      <div class="modal-b">
+        <ul style="padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+          <li>Total Questions: <strong>50 MCQs</strong> per language track.</li>
+          <li>Time Limit: <strong>90 minutes</strong> (auto-submits when time reaches 00:00).</li>
+          <li>Marking Scheme: <strong>+2.00</strong> for correct, <strong>−0.50</strong> for wrong, <strong>0</strong> for unattempted.</li>
+        </ul>
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-primary btn-sm" onclick="closeModal('rulesModal')">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT MODAL -->
+  
+  <!-- NEW QUESTION SET POPUP MODAL -->
+  <div class="modal-bg hidden" id="newSetModal">
+    <div class="modal-card">
+      <div class="modal-h">
+        <span>Mock Test Completed — New Question Set Ready!</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('newSetModal')">✕</button>
+      </div>
+      <div class="modal-b" id="newSetModalBody">
+        A fresh set of 50 questions (90 minutes) has been prepared for your next attempt.
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('newSetModal')">View Score &amp; Review</button>
+        <button class="btn btn-primary btn-sm" id="startNewSetModalBtn">Start New Question Set</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="submitModal">
+    <div class="modal-card">
+      <div class="modal-h">
+        <span>Submit Mock Test?</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('submitModal')">✕</button>
+      </div>
+      <div class="modal-b" id="submitSummaryText">
+        Ready to calculate your final score and show results?
+      </div>
+      <div class="modal-f">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('submitModal')">Cancel</button>
+        <button class="btn btn-success btn-sm" onclick="finishExam()">Confirm Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_CLIENT_ID = ''; // Paste your Google Cloud OAuth 2.0 Web Client ID here (or use the field on the login page)
+    const DURATION_SEC = 90 * 60; // 90 minutes
+    const QUESTIONS_PER_TEST = 50;
+    const POS_MARKS = 2.0;
+    const NEG_MARKS = 0.5;
+
+    const TRACKS = [
+      { id: 'PYTHON', name: 'Python', desc: 'Syntax, mutability, generators, OOP, decorators, and standard library.' },
+      { id: 'CPP', name: 'C++', desc: 'Pointers, references, virtual functions, STL, RAII, and move semantics.' },
+      { id: 'C', name: 'C', desc: 'Memory layout, pointers, structs, unions, macros, and bitwise operations.' },
+      { id: 'JAVA', name: 'Java', desc: 'JVM, OOP, collections, concurrency, exceptions, strings, and streams.' },
+      { id: 'JAVASCRIPT', name: 'JavaScript', desc: 'Closures, event loop, promises, prototypes, coercion, and ES6+.' },
+      { id: 'DSA', name: 'DSA', desc: 'Arrays, trees, graphs, dynamic programming, recursion, and complexity.' }
+    ];
+
+    // Hand-written question bank: 50 unique questions per track.
+    // Row format: [topic, question, code, correct, wrong1, wrong2, wrong3, explanation]
+
+    const BANK_ROWS = {
+PYTHON: [
+['Mutability','What is the output of mutating a default list argument across calls?','def f(x, arr=[]):\n    arr.append(x)\n    return arr\nprint(f(1), f(2))','[1, 2] [1, 2]','[1] [1, 2]','[1] [2]','Error','Both calls return the same default list object, which is printed after both appends.'],
+['Types','Which Python collection is unordered, mutable, and contains unique elements?','','set','tuple','list','frozenset','A set is mutable and stores unique elements without guaranteed order.'],
+['Slicing','What does "RankGreed"[::-1] evaluate to?','','deerGknaR','RankGreed','deedGknar','TypeError','Step -1 reverses the string.'],
+['Operators','What does 7 // -2 produce in Python 3?','','-4','-3','-3.5','3','Floor division rounds toward negative infinity.'],
+['Generators','What does a generator function use to pause and yield values?','','yield','return','await','pass','yield produces a value and suspends the frame.'],
+['Operators','What does print(2 ** 3 ** 2) output?','','512','64','36','128','** is right-associative: 2 ** (3 ** 2) = 2 ** 9.'],
+['Truthiness','What does print(bool([]), bool([0])) output?','','False True','False False','True True','True False','An empty list is falsy; a non-empty list is truthy even if it holds 0.'],
+['Types','What is type(3/2) in Python 3?','',"<class 'float'>","<class 'int'>","<class 'decimal'>",'SyntaxError','/ is true division and always returns float.'],
+['References','What does this print?','x = [1, 2, 3]\ny = x\ny.append(4)\nprint(len(x))','4','3','5','Error','y and x reference the same list object.'],
+['Immutability','What happens when this code runs?','t = (1, 2, 3)\nt[0] = 9','TypeError','t becomes (9, 2, 3)','IndexError','Nothing, silently ignored','Tuples are immutable.'],
+['Operators','What does print("a" in "banana", "nan" in "banana") output?','','True True','True False','False True','False False','in tests substring membership for strings.'],
+['Sets','What does print(len({1, 2, 2, 3, 3, 3})) output?','','3','6','4','2','Duplicates collapse in a set.'],
+['Dicts','What does d.get("b", 0) return for d = {"a": 1}?','','0','None','KeyError','1','get returns the default when the key is missing.'],
+['Range','What does print(list(range(10, 0, -3))) output?','','[10, 7, 4, 1]','[10, 7, 4]','[10, 7, 4, 1, -2]','[9, 6, 3]','Stop (0) is exclusive, stepping by -3.'],
+['Sorting','What does print(sorted("bca", reverse=True)) output?','',"['c', 'b', 'a']","['a', 'b', 'c']",'cba',"('c', 'b', 'a')",'sorted always returns a list.'],
+['Floats','What does print(0.1 + 0.2 == 0.3) output?','','False','True','Error','None','Binary floating point cannot represent these exactly.'],
+['Conversion','What does print(int("42") + float("1.5")) output?','','43.5','43','421.5','TypeError','int + float yields float.'],
+['Functions','What does f(1, 2, 3) return?','def f(*args):\n    return len(args)','3','1','2','TypeError','*args collects positional arguments into a tuple.'],
+['Functions','What does f(b=1, a=2) return?','def f(**kw):\n    return sorted(kw)',"['a', 'b']","[1, 2]","['b', 'a']",'{a: 2, b: 1}','**kw collects keyword args in a dict; sorted gives its sorted keys.'],
+['Lambda','What does (lambda x, y=2: x * y)(5) return?','','10','7','5','TypeError','y defaults to 2, so 5 * 2.'],
+['Comprehensions','What does print([i * i for i in range(4)]) output?','','[0, 1, 4, 9]','[1, 4, 9, 16]','[0, 1, 4]','[0, 2, 4, 6]','range(4) yields 0..3.'],
+['Built-ins','What does print(list(map(str.upper, ["a", "b"]))) output?','',"['A', 'B']","['a', 'b']",'<map object>','AB','map applies str.upper to each element.'],
+['Built-ins','What does print(any([]), all([])) output?','','False True','False False','True True','True False','any of empty is False; all of empty is vacuously True.'],
+['Strings','What does "hello".replace("l", "L", 1) return?','','heLlo','heLLo','Hello','hello','The third argument limits replacements to 1.'],
+['Strings','What does print("a,b,,c".split(",")) output?','',"['a', 'b', '', 'c']","['a', 'b', 'c']","['a,b,,c']","['a', 'b', ' ', 'c']",'Consecutive separators produce an empty string.'],
+['Operators','What does print(10 % 3, -10 % 3) output?','','1 2','1 -1','-1 2','1 1','Python modulo takes the sign of the divisor.'],
+['Scope','What happens when f() is called?','def f():\n    print(x)\n    x = 3\nx = 5\nf()','UnboundLocalError','5','3','NameError','x is local in f because it is assigned there, so reading it first fails.'],
+['Identity','What does a == b, a is b print?','a = [1]\nb = [1]\nprint(a == b, a is b)','True False','True True','False False','False True','Equal values but different objects.'],
+['Built-ins','What does print(round(2.5), round(3.5)) output?','','2 4','3 4','2 3','3 3','Python rounds half to even.'],
+['Types','What does isinstance(True, int) return?','','True','False','TypeError','None','bool is a subclass of int.'],
+['Exceptions','What is printed?','try:\n    1 / 0\nexcept ZeroDivisionError:\n    print("A")\nfinally:\n    print("B")','A then B','B then A','Only A','Traceback','except runs first, then finally.'],
+['OOP','What does print(A.x, a.x) show?','class A:\n    x = 1\na = A()\na.x = 2\nprint(A.x, a.x)','1 2','2 2','1 1','2 1','Assigning on the instance creates an instance attribute and leaves the class attribute alone.'],
+['Print','What does print(*[1, 2, 3], sep="-") output?','','1-2-3','[1, 2, 3]','1 2 3','1-2-3-','* unpacks the list into separate args joined by sep.'],
+['Copying','What does print(a) show?','import copy\na = [[1], [2]]\nb = copy.copy(a)\nb[0].append(9)\nprint(a)','[[1, 9], [2]]','[[1], [2]]','[[1, 9], [2, 9]]','Error','A shallow copy shares inner lists.'],
+['Decorators','What does @decorator above def f() do?','','Equivalent to f = decorator(f)','Calls f immediately','Makes f private','Makes f a generator','Decorator syntax is sugar for rebinding the name.'],
+['Iterators','What does next(iter([])) do?','','Raises StopIteration','Returns None','Returns []','Raises IndexError','Calling next on an exhausted iterator raises StopIteration.'],
+['Strings','What does "".join(reversed("abc")) return?','','cba','abc','bca','<reversed object>','reversed yields characters from the end.'],
+['Unpacking','What does print(b) show?','a, *b = [1, 2, 3, 4]\nprint(b)','[2, 3, 4]','[1, 2, 3]','2','[4]','Starred target collects the remaining items into a list.'],
+['Strings','What is len("héllo")?','','5','6','4','Error','Python 3 strings are Unicode; each character counts once.'],
+['Operators','What does 3 * "ab" evaluate to?','','ababab','ab3','TypeError','aaabbb','Sequence repetition.'],
+['Built-ins','What does max("apple", "banana") return?','','banana','apple','Error','None','Strings compare lexicographically; b > a.'],
+['Slicing','What does [1, 2, 3][5:] evaluate to?','','[]','IndexError','None','[3]','Out-of-range slices return an empty list rather than raising.'],
+['Built-ins','What does divmod(17, 5) return?','','(3, 2)','(2, 3)','3.4','(3, 3)','divmod returns (quotient, remainder).'],
+['Built-ins','What does print(abs(-3.5), pow(2, -1)) output?','','3.5 0.5','-3.5 0.5','3.5 -2','3 0','pow(2, -1) is 0.5.'],
+['None','What does x is None, x == 0 give when x = None?','','True False','True True','False False','False True','None is only equal to itself.'],
+['Sets','What does print({1, 2} | {2, 3}, {1, 2} & {2, 3}) output?','','{1, 2, 3} {2}','{2} {1, 2, 3}','{1, 3} {2}','{1, 2, 2, 3} {2}','| is union, & is intersection.'],
+['Generators','What does print(sum(g), sum(g)) output?','g = (i for i in range(3))\nprint(sum(g), sum(g))','3 0','3 3','0 0','0 3','A generator is exhausted after the first pass.'],
+['Built-ins','What does print(list(zip("ab", [1, 2, 3]))) output?','',"[('a', 1), ('b', 2)]","[('a', 1), ('b', 2), (None, 3)]",'[(1, a), (2, b)]','Error','zip stops at the shortest iterable.'],
+['Formatting','What does print("%d%%" % 50) output?','','50%','50','%50','Error','%% prints a literal percent sign.'],
+['Formatting','What does print(f"{3.14159:.2f}") output?','','3.14','3.1','3.142','3.14159','.2f rounds to two decimals.']
+],
+CPP: [
+['Polymorphism','Why should polymorphic base classes declare a virtual destructor?','','To invoke derived destructors on base-pointer delete','To prevent copying','To inline methods','To enable templates','Deleting a derived object via a base pointer without a virtual destructor is undefined behavior.'],
+['References','Can a C++ reference be rebound to another object after initialization?','','No','Yes','Only const references','Only rvalue references','References bind once at initialization.'],
+['Smart Pointers','Which smart pointer enforces sole ownership of a resource?','','std::unique_ptr','std::shared_ptr','std::weak_ptr','std::auto_ptr','unique_ptr cannot be copied, only moved.'],
+['STL','Average lookup complexity of std::unordered_map?','','O(1)','O(log n)','O(n)','O(n log n)','Hash-based lookup averages O(1).'],
+['Memory','Which operator pairs with new[]?','','delete[]','delete','free','release','Arrays from new[] must be freed with delete[].'],
+['Types','What does sizeof(char) always evaluate to?','','1','2','Implementation-defined','8','By definition sizeof(char) is 1.'],
+['Operators','What does cout << 7 / 2 << " " << 7 % 2 print?','','3 1','3.5 1','4 1','3 0','Integer division truncates.'],
+['Operators','What does cout << -7 / 2 print?','','-3','-4','-3.5','Undefined','C++11 integer division truncates toward zero.'],
+['Const','What does const int* p mean?','','The pointed-to int cannot be modified through p','p cannot be reassigned','Both p and *p are const','p is null','The const applies to the int being pointed at.'],
+['Const','What does int* const p mean?','','p cannot be reseated but *p can change','*p cannot change','Neither can change','p must be null','The pointer itself is const.'],
+['Classes','What is the default member access in a struct?','','public','private','protected','None','struct defaults to public, class to private.'],
+['STL','Amortized complexity of std::vector::push_back?','','O(1)','O(log n)','O(n)','O(n log n)','Capacity grows geometrically.'],
+['STL','Lookup complexity in std::map?','','O(log n)','O(1)','O(n)','O(n log n)','std::map is a balanced tree (typically red-black).'],
+['Inheritance','Which specifier prevents a virtual function from being overridden further?','','final','override','const','static','final blocks overriding.'],
+['Inheritance','What does the override specifier do?','','Makes the compiler verify it overrides a base virtual function','Makes the function virtual in base','Prevents inheritance','Makes it inline','It catches signature mismatches at compile time.'],
+['Types','What is the type of x in auto x = 3.0f;?','','float','double','int','long double','The f suffix makes a float literal.'],
+['Move','What does std::move actually do?','','Casts its argument to an rvalue reference','Moves memory immediately','Copies the object','Deletes the source','The move itself happens in the move constructor or assignment.'],
+['RAII','What does RAII tie resource lifetime to?','','Object lifetime (scope)','Garbage collector','Thread priority','Compiler flags','Resources are acquired in constructors and released in destructors.'],
+['Types','What is the type of nullptr?','','std::nullptr_t','int','void*','long','nullptr has its own type that converts to any pointer type.'],
+['Rules','The Rule of Three says that if a class needs a custom destructor it likely also needs:','','Copy constructor and copy assignment','Move only','Virtual functions','Static members','Resource-owning classes need consistent copy semantics.'],
+['Abstract','What makes a class abstract?','','At least one pure virtual function','A private constructor','A template parameter','A static member','virtual void f() = 0; declares a pure virtual function.'],
+['Constructors','In what order are class members initialized?','','Declaration order in the class','Initializer-list order','Alphabetical','Random','The member initializer list order does not matter.'],
+['Casting','Which cast requires a polymorphic type to check at run time?','','dynamic_cast','static_cast','const_cast','reinterpret_cast','dynamic_cast uses RTTI.'],
+['STL','What is the size of std::array<int, 5> decided at?','','Compile time','Run time','Link time','Load time','The size is a template parameter.'],
+['Arrays','What does sizeof(a) / sizeof(a[0]) give for int a[5]?','','5','4','20','1','Total bytes divided by element size.'],
+['Keywords','What does mutable allow?','','Modifying a member inside a const member function','Modifying const globals','Overloading','Making a class abstract','mutable members ignore constness of the object.'],
+['Overloading','When is function overload resolution done?','','Compile time','Run time','Link time','Load time','Overloads are resolved statically by argument types.'],
+['Templates','When are templates instantiated?','','Compile time','Run time','Never','Only in debug builds','The compiler generates code per used type.'],
+['Smart Pointers','What does a.use_count() return after auto b = a;?','auto a = std::make_shared<int>(1);\nauto b = a;','2','1','0','Undefined','Both shared_ptrs share ownership.'],
+['STL','What does s.size() return?','std::set<int> s{1, 2, 2, 3};','3','4','2','1','std::set stores unique keys.'],
+['Linkage','What does extern "C" do?','','Uses C linkage and disables name mangling','Compiles as C code','Makes a symbol static','Imports a DLL','It lets C code link to C++ functions.'],
+['Constructors','What does the explicit keyword do on a constructor?','','Prevents implicit conversions','Makes it inline','Makes it virtual','Makes it private','It blocks implicit single-argument conversions.'],
+['Classes','What does friend grant?','','Access to private and protected members','Inheritance','Virtual dispatch','Template access','Friends can access non-public members.'],
+['Inheritance','Assigning a Derived object to a Base object by value causes:','','Object slicing','Compile error','Run-time exception','Virtual dispatch','The derived part is cut off.'],
+['Memory','What does delete nullptr; do?','','Nothing (safe)','Crashes','Throws','Undefined behavior','Deleting a null pointer is a no-op.'],
+['Strings','What does s.size() return?','std::string s = "abc";\ns += \'d\';','4','3','5','Undefined','One char was appended.'],
+['Casting','What is const_cast used for?','','Adding or removing const/volatile','Numeric conversion','Down-casting','Bit reinterpretation','It changes cv-qualifiers.'],
+['Inheritance','The diamond problem is solved with:','','Virtual inheritance','Private inheritance','Templates','Friend classes','Virtual bases share one base subobject.'],
+['Concurrency','What is std::lock_guard?','','An RAII mutex wrapper','A thread','An atomic','A condition variable','It locks in the constructor and unlocks in the destructor.'],
+['Lambdas','What does [&] capture?','','All used variables by reference','All by value','Only this','Nothing','[&] is a capture-by-reference default.'],
+['Loops','In for (auto x : v), what is x?','','A copy of each element','A reference','A pointer','An iterator','Use auto& to avoid the copy.'],
+['STL','What is the complexity of std::sort?','','O(n log n)','O(n)','O(n^2)','O(log n)','Since C++11 the worst case is O(n log n).'],
+['Control Flow','What does this print?','int x = 1;\nswitch (x) {\n  case 1: cout << "A";\n  case 2: cout << "B"; break;\n  default: cout << "C";\n}','AB','A','B','ABC','Without break, case 1 falls through to case 2.'],
+['STL','What is special about std::vector<bool>?','','It is a bit-packed specialization returning proxies','It is faster than vector<char> always','It cannot be resized','It is thread safe','Elements are not real bool lvalues.'],
+['Types','On a typical 64-bit platform, sizeof(int*) is:','','8','4','2','16','Pointers are 8 bytes on 64-bit systems.'],
+['Optimization','What is copy elision / RVO?','','The compiler omits copy/move when returning a local object','A manual copy','A smart pointer','A cast','Mandatory for prvalues since C++17.'],
+['STL','What does std::unordered_set require for its key type?','','A hash function and equality','operator<','A default constructor only','Virtual functions','Hash containers use hashing and equality.'],
+['Keywords','What does noexcept mean?','','The function promises not to throw','The function ignores errors','The function is inline','The function is deleted','Throwing from it calls std::terminate.'],
+['Keywords','What does constexpr allow?','','Evaluation at compile time','Run-time only evaluation','Dynamic allocation','Multiple inheritance','constexpr functions can be evaluated during compilation.'],
+['Exceptions','What happens to local objects when an exception propagates?','','Their destructors are called (stack unwinding)','They leak','They are copied','They are frozen','Unwinding destroys automatic objects.']
+],
+C: [
+['Memory','Which function zero-initializes allocated heap memory in C?','','calloc','malloc','realloc','memcpy','calloc(n, size) zeroes the memory.'],
+['Pointers','What does *(p + 2) access when int *p = arr;?','','arr[2]','arr[1]','arr[3]','Address of arr[2]','Pointer arithmetic scales by sizeof(int).'],
+['Strings','How are C strings terminated in memory?','','\\0','\\n','EOF','Length byte','C strings end with the null character.'],
+['Storage','Where are automatic non-static local variables typically stored?','','Stack','Heap','BSS','Data segment','Locals live in stack frames.'],
+['Bitwise','What is the result of 6 & 3 in C?','','2','7','5','0','110 & 011 = 010.'],
+['Types','What is sizeof(char) in C?','','1','2','4','Implementation-defined','sizeof(char) is always 1.'],
+['Operators','What does printf("%d", 7 / 2); print?','','3','3.5','4','2','Integer division truncates.'],
+['Operators','What does printf("%d", -7 / 2); print in C99?','','-3','-4','-3.5','Undefined','C99 truncates toward zero.'],
+['Operators','What does printf("%d", -7 % 3); print?','','-1','1','2','-2','The remainder has the sign of the dividend.'],
+['Operators','What does printf("%d", 5 > 3 > 1); print?','','0','1','2','Error','(5 > 3) is 1, and 1 > 1 is 0.'],
+['Operators','What does printf("%d", a++ + 1); print for int a = 5;?','','6','7','5','Undefined','a++ yields 5, then + 1.'],
+['Strings','What does sizeof("abc") evaluate to?','','4','3','5','8','Includes the terminating null byte.'],
+['Strings','What does strlen("abc") return?','','3','4','2','Undefined','strlen excludes the null terminator.'],
+['Macros','What does printf("%d", SQ(2+3)); print?','#define SQ(x) x*x','11','25','10','Error','It expands to 2+3*2+3 = 11.'],
+['Bitwise','What does 1 << 4 evaluate to?','','16','8','4','32','Shifting left 4 multiplies by 16.'],
+['Format','What does printf("%x", 255); print?','','ff','FF','255','0xff','%x prints lowercase hex without prefix.'],
+['Format','What does printf("%o", 8); print?','','10','8','1000','0x8','8 in octal is 10.'],
+['Chars','What does char c = `A` + 2 give?','','C','B','D','67 only','Character arithmetic on ASCII values.'],
+['Arrays','What is arr[4] for int arr[5] = {1, 2};?','','0','1','Garbage','Undefined','Unspecified elements are zero-initialized.'],
+['Storage','What does a static local variable do?','','Retains its value between calls','Is re-initialized each call','Lives on the stack frame only','Is thread private','Static locals persist for the program lifetime.'],
+['Storage','What does extern do?','','Declares a variable defined elsewhere','Defines a variable','Allocates heap memory','Makes a constant','It refers to an external definition.'],
+['Strings','What is the risk in this code?','const char *p = "hi";\np[0] = `H`;','Undefined behavior (literal is read-only)','Works fine','Compile error always','Memory leak','Writing to a string literal is undefined.'],
+['Pointers','What is true of void* pointers?','','They must be cast before dereferencing','They can be dereferenced directly','They cannot hold addresses','They are always null','void has no size to dereference.'],
+['Unions','What is the size of a union?','','At least the size of its largest member','Sum of members','Size of the first member','Always 1','Members share the same storage.'],
+['Structs','sizeof of struct { char c; int i; } is typically:','','8','5','4','6','Padding aligns i to 4 bytes.'],
+['Operators','What does printf("%d", 10 == 10.0); print?','','1','0','10','Error','The int is converted to double; they compare equal.'],
+['Pointers','What happens when dereferencing a NULL pointer?','','Undefined behavior','Returns 0','Returns NULL','Compile error','Usually a segmentation fault.'],
+['Memory','What does calling free(p) twice on the same pointer cause?','','Undefined behavior (double free)','Nothing','Compile error','Returns -1','Double free corrupts the allocator.'],
+['Memory','What does realloc potentially do?','','Move the block and return a new pointer','Always keep the address','Free and zero','Resize the stack','Always use the returned pointer.'],
+['Files','What does fopen return on failure?','','NULL','-1','0 (int)','EOF','Check for NULL before using the FILE*.'],
+['Basics','What does return 0 from main signal?','','Successful termination','An error','A warning','Nothing','Zero conventionally means success.'],
+['Operators','What does x equal after this?','int x = 10;\nx += x > 5 ? 2 : 3;','12','13','10','15','The condition is true so 2 is added.'],
+['Types','What is c after this code?','unsigned char c = 255;\nc++;','0','256','255','-1','Unsigned wraparound modulo 256.'],
+['Types','What does printf("%d", (int)3.99); print?','','3','4','3.99','0','Casting truncates.'],
+['Format','What does printf("%.2f", 2.0/3); print?','','0.67','0.66','0.6','0.667','%.2f rounds to 2 decimals.'],
+['Arrays','What does an array name usually decay to?','','A pointer to its first element','A copy of the array','NULL','A struct','Array-to-pointer decay.'],
+['Arrays','What does printf("%d", 2[a]); print for int a[] = {10, 20, 30};?','','30','20','Error','10','a[i] is *(a+i), which is commutative.'],
+['Strings','What does strcmp("a", "b") return?','','A negative value','0','A positive value','1','"a" sorts before "b".'],
+['Safety','Which function replaces the unsafe, removed gets?','','fgets','scanf("%s")','getchar_all','puts','fgets limits the number of bytes read.'],
+['Types','sizeof(int*) on a typical 64-bit system is:','','8','4','2','16','Pointers are 8 bytes.'],
+['Loops','What does for(;;) do?','','Loops forever','Never runs','Runs once','Is a syntax error','An empty condition is treated as true.'],
+['Control Flow','What does break do in a switch case?','','Prevents fall-through','Exits the program','Repeats the case','Skips the switch entirely','Without it, execution continues into the next case.'],
+['Keywords','What does volatile tell the compiler?','','The value may change unexpectedly; do not optimize accesses away','The value is constant','Store in a register','The value is thread-local','Used for hardware registers and signal handlers.'],
+['Keywords','What does typedef do?','','Creates an alias for a type','Allocates a type','Defines a macro','Declares a variable','It names an existing type.'],
+['Bitwise','What does 12 & 11 evaluate to (n & (n-1) with n = 12)?','','8','12','4','0','1100 & 1011 = 1000.'],
+['Bitwise','What does ~0 evaluate to for int?','','-1','0','1','INT_MAX','All bits set is -1 in two\'s complement.'],
+['Bitwise','What does 5 ^ 3 evaluate to?','','6','2','7','8','101 ^ 011 = 110.'],
+['Strings','What does printf("%s", "abc" + 1); print?','','bc','abc','c','a','Pointer arithmetic moves past the first char.'],
+['Arrays','What does sizeof(arr)/sizeof(arr[0]) give for int arr[10]?','','10','40','1','4','Element count.'],
+['Preprocessor','What do include guards prevent?','','Multiple inclusion of a header','Buffer overflows','Linker errors from typos','Macro expansion','They stop repeated definitions.']
+],
+
+JAVA: [
+['Strings','What does "abc" == new String("abc") evaluate to?','','false','true','Compilation error','null','== compares references; new String makes a distinct object.'],
+['OOP','Does Java support multiple inheritance for classes?','','No','Yes','Only with final classes','Only in packages','Classes extend one superclass; interfaces allow multiple inheritance.'],
+['Collections','Which collection maintains sorted key order in Java?','','TreeMap','HashMap','HashSet','ArrayDeque','TreeMap is a sorted NavigableMap.'],
+['Threads','Which method starts a new thread of execution on a Thread instance?','','start()','run()','execute()','begin()','start() creates the thread and calls run().'],
+['Exceptions','Checked exceptions extend which class?','','Exception (excluding RuntimeException)','Error','Throwable only','Object','Checked exceptions are Exception subclasses that are not RuntimeException.'],
+['Operators','What does System.out.println(7 / 2); print?','','3','3.5','4','2','Integer division truncates.'],
+['Strings','What does System.out.println(1 + 2 + "3"); print?','','33','123','6','Error','1 + 2 is evaluated first, then concatenated.'],
+['Strings','What does System.out.println("1" + 2 + 3); print?','','123','15','6','33','Left-to-right string concatenation.'],
+['Chars','What does this print?','char c = \'a\';\nc++;\nSystem.out.println(c);','b','98','a','Error','Incrementing a char moves to the next code point.'],
+['Strings','What is s after s.concat("!") with String s = "hi";?','','hi','hi!','null','Error','Strings are immutable; the result was discarded.'],
+['Defaults','What is the default value of elements in a new int[5]?','','0','null','Undefined','-1','Numeric arrays are zero-filled.'],
+['Defaults','What is the default value of an uninitialized instance field of type String?','','null','""','Undefined','0','Reference fields default to null.'],
+['Keywords','What does final on a variable mean?','','It can be assigned only once','It cannot be read','It is static','It is thread-safe','final prevents reassignment.'],
+['Keywords','A static method cannot directly access:','','Instance members','Static members','Local variables','Constants','Static methods have no this.'],
+['Contracts','What must hold for equal objects per the equals/hashCode contract?','','They must have equal hash codes','Different hash codes','Same reference','Same class name only','Equal objects must produce equal hash codes.'],
+['Collections','How many null keys can a HashMap hold?','','One','None','Unlimited','Two','HashMap permits a single null key.'],
+['Collections','Random access get(i) in ArrayList is:','','O(1)','O(n)','O(log n)','O(n log n)','ArrayList is array-backed.'],
+['Interfaces','Since which version can interfaces have default methods?','','Java 8','Java 5','Java 7','Java 11','Default methods were added in Java 8.'],
+['OOP','Can an abstract class be instantiated directly?','','No','Yes','Only if it has a constructor','Only with new[]','Abstract classes must be subclassed.'],
+['Exceptions','What happens here?','try {\n  return 1;\n} finally {\n  System.out.println("F");\n}','Prints F and returns 1','Returns 1 without printing','Prints F only','Compile error','finally always runs.'],
+['Overflow','What does Integer.MAX_VALUE + 1 evaluate to?','','-2147483648','2147483648','0','Exception','int arithmetic wraps around.'],
+['Casting','What does (byte) 200 evaluate to?','','-56','200','56','Error','200 - 256 = -56.'],
+['Math','What does Math.round(-2.5) return?','','-2','-3','-2.5','2','round is floor(x + 0.5).'],
+['Math','What does 10.0 / 0 evaluate to?','','Infinity','ArithmeticException','0','NaN','Floating-point division by zero yields Infinity.'],
+['Strings','Which class is thread-safe for string building?','','StringBuffer','StringBuilder','String','Both StringBuilder and String','StringBuffer methods are synchronized.'],
+['Concurrency','What does synchronized provide?','','Mutual exclusion on a monitor','Faster execution','Immutability','Garbage collection','Only one thread holds the monitor at a time.'],
+['Concurrency','What does volatile guarantee?','','Visibility of writes across threads','Atomic compound operations','Mutual exclusion','Faster access','It ensures reads see the latest write.'],
+['Concurrency','wait() must be called from:','','A synchronized context holding the monitor','Any method','A static initializer only','A constructor only','Otherwise IllegalMonitorStateException is thrown.'],
+['JVM','What does System.gc() do?','','Suggests that the JVM run garbage collection','Forces immediate collection','Frees all objects','Does nothing at all, ever','It is only a hint.'],
+['Streams','What does IntStream.rangeClosed(1, 4).sum() return?','','10','6','4','24','1+2+3+4.'],
+['Optional','What does Optional.empty().isPresent() return?','','false','true','null','Exception','An empty Optional holds no value.'],
+['OOP','Method overloading is resolved at:','','Compile time','Run time','Class loading','Garbage collection','Overriding uses runtime dispatch; overloading is static.'],
+['OOP','Where must super(...) appear in a constructor?','','First statement','Last statement','Anywhere','Inside a try block','It must be the first statement.'],
+['Patterns','A private constructor is commonly used for:','','Singleton or utility classes','Inheritance','Interfaces','Serialization','It prevents outside instantiation.'],
+['Interfaces','Where is compareTo defined for natural ordering?','','Comparable','Comparator','Iterable','Cloneable','Comparator.compare defines external ordering.'],
+['Objects','What does the default Object.equals do?','','Compares references','Compares fields','Compares hash codes only','Always returns true','It is identity comparison.'],
+['Strings','What does "hello".substring(1, 3) return?','','el','ell','he','hel','End index is exclusive.'],
+['Strings','What does "hello".indexOf(\'l\') return?','','2','3','1','-1','First occurrence index.'],
+['Boxing','What does Integer a = 127, b = 127; a == b give?','','true','false','Compile error','Exception','Integers from -128 to 127 are cached.'],
+['Boxing','What does Integer a = 128, b = 128; a == b give?','','false','true','Compile error','Exception','Values outside the cache are separate objects.'],
+['Operators','What does this print?','int i = 1;\nint r = i++ + ++i;\nSystem.out.println(r);','4','3','2','5','1 + 3 = 4.'],
+['Operators','What does -8 >> 1 evaluate to?','','-4','4','-16','2147483644','>> is an arithmetic shift preserving sign.'],
+['Operators','What does 5 & 3 evaluate to?','','1','7','2','8','101 & 011 = 001.'],
+['Exceptions','NullPointerException is:','','Unchecked (RuntimeException)','Checked','An Error','Not an exception','It extends RuntimeException.'],
+['Exceptions','What is the difference between throw and throws?','','throw raises an exception; throws declares it','They are identical','throws raises; throw declares','Both declare','throw is a statement; throws is a method clause.'],
+['Collections','What does new HashSet<>(Arrays.asList(1, 2, 2, 3)).size() return?','','3','4','2','1','Duplicates are removed.'],
+['Enums','Enum constants are implicitly:','','public static final','private','abstract','volatile','Each constant is a static final instance.'],
+['Basics','Which is the valid entry-point signature?','','public static void main(String[] args)','public void main(String[] args)','static main(String args)','public static int main()','The JVM looks for this signature.'],
+['JVM','Where are objects allocated in the JVM?','','Heap','Stack','Method area only','Registers','Local variable references live on the stack; objects on the heap.'],
+['Threads','Thread.sleep can throw which checked exception?','','InterruptedException','IOException','TimeoutException','RuntimeException','It must be caught or declared.']
+],
+JAVASCRIPT: [
+['Async','Which queue runs first after synchronous code in the JS event loop?','','Microtask queue','Macrotask queue','Render queue','Idle queue','Promise callbacks drain before setTimeout callbacks.'],
+['Types','What is typeof null in JavaScript?','','"object"','"null"','"undefined"','"boolean"','A historical quirk.'],
+['Scope','Accessing a let variable before its declaration in a block causes:','','ReferenceError (TDZ)','undefined','null','TypeError','let/const are in the temporal dead zone.'],
+['Operators','What does 0 ?? 25 evaluate to?','','0','25','false','NaN','?? only falls back on null or undefined.'],
+['Functions','How do arrow functions resolve this?','','Lexically from the enclosing scope','Dynamically at call site','Always window','Always null','Arrow functions have no own this.'],
+['Floats','What does 0.1 + 0.2 === 0.3 evaluate to?','','false','true','undefined','NaN','IEEE-754 rounding error.'],
+['Coercion','What does [] + [] evaluate to?','','"" (empty string)','[]','0','NaN','Both arrays convert to empty strings.'],
+['Coercion','What does "5" * "2" evaluate to?','','10','"52"','NaN','"10"','* coerces both operands to numbers.'],
+['Coercion','What does "5" + 2 evaluate to?','','"52"','7','NaN','"7"','+ with a string concatenates.'],
+['Types','What is typeof NaN?','','"number"','"NaN"','"undefined"','"object"','NaN is a numeric value.'],
+['Equality','What does NaN === NaN evaluate to?','','false','true','NaN','TypeError','NaN is not equal to itself.'],
+['Arrays','What does [1, 2, 3].indexOf(4) return?','','-1','undefined','null','0','-1 means not found.'],
+['Hoisting','What does this log?','console.log(a);\nvar a = 5;','undefined','5','ReferenceError','null','var declarations are hoisted, not initializations.'],
+['Hoisting','Which declarations are fully hoisted with their body?','','Function declarations','let declarations','const declarations','Class declarations','Functions can be called before their definition.'],
+['Sorting','What does [10, 9, 1].sort() return?','','[1, 10, 9]','[1, 9, 10]','[10, 9, 1]','[9, 10, 1]','Default sort is lexicographic by string.'],
+['Types','What is typeof []?','','"object"','"array"','"list"','"undefined"','Use Array.isArray to detect arrays.'],
+['Equality','What do null == undefined and null === undefined give?','','true false','true true','false false','false true','Loose equality treats them as equal.'],
+['Coercion','What does "b" + "a" + +"a" + "a" evaluate to?','','"baNaNa"','"baaa"','"ba1a"','NaN','+"a" is NaN, which is stringified.'],
+['Promises','What does Promise.resolve(1).then(x => x + 1) return?','','A new Promise','2','1','undefined','then always returns a promise.'],
+['Async','An async function always returns:','','A Promise','The raw value','undefined','A generator','Returned values are wrapped in a promise.'],
+['Async','Where can await be used?','','Inside async functions (and module top level)','Anywhere','Only in callbacks','Only in classes','await needs an async context.'],
+['Variables','What happens here?','const obj = { a: 1 };\nobj.a = 2;','Allowed; the binding is const, the object is mutable','TypeError','SyntaxError','obj becomes frozen','const prevents reassignment, not mutation.'],
+['Objects','What does Object.freeze do?','','Shallow-freezes an object','Deep-freezes an object','Deletes properties','Seals types','Nested objects remain mutable.'],
+['Spread','What does [..."abc"] evaluate to?','','["a", "b", "c"]','["abc"]','"abc"','Error','Strings are iterable.'],
+['Arrays','What does [1, 2, 3].map(parseInt) return?','','[1, NaN, NaN]','[1, 2, 3]','[1, 2, NaN]','[NaN, NaN, NaN]','map passes the index as parseInt radix.'],
+['Types','What is typeof function(){}?','','"function"','"object"','"undefined"','"callable"','Functions have their own typeof result.'],
+['Arrays','What does [NaN].indexOf(NaN) return?','','-1','0','NaN','true','indexOf uses strict equality; includes would find it.'],
+['Numbers','What does parseInt("08") return?','','8','0','NaN','6','Leading zero is no longer octal.'],
+['Strings','What does "abc".at(-1) return?','','"c"','"a"','undefined','"b"','at supports negative indexes.'],
+['Equality','What does [] == false evaluate to?','','true','false','TypeError','undefined','Both sides coerce to 0.'],
+['Operators','What is a after this code?','let a = null;\na ??= 10;','10','null','undefined','0','??= assigns when the left side is nullish.'],
+['Symbols','What does Symbol("a") === Symbol("a") evaluate to?','','false','true','TypeError','undefined','Each Symbol is unique.'],
+['Collections','What does new Set([1, 1, 2]).size return?','','2','3','1','undefined','Sets store unique values.'],
+['Collections','Which structure can use objects as keys with no string coercion?','','Map','Plain object','Array','JSON','Map keys can be any value.'],
+['JSON','What does JSON.stringify({ a: undefined, b: 1 }) return?','','\'{"b":1}\'','\'{"a":null,"b":1}\'','\'{"a":undefined,"b":1}\'','Error','undefined properties are omitted.'],
+['this','What does Function.prototype.bind return?','','A new function with fixed this','The result of calling it','undefined','A promise','bind does not call the function.'],
+['this','Difference between call and apply?','','apply takes an array of args; call takes them individually','They are identical','call takes an array','apply binds permanently','Spread arguments vs array.'],
+['Prototypes','What does Object.getPrototypeOf([]) === Array.prototype give?','','true','false','undefined','TypeError','Arrays inherit from Array.prototype.'],
+['Classes','JavaScript class syntax is mainly:','','Syntactic sugar over prototypes','A new inheritance model','Compiled to bytecode classes','Java-style classes','Under the hood it uses prototypes.'],
+['Closures','What does this log?','for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}','3 3 3','0 1 2','0 0 0','undefined x3','var is function-scoped; the callbacks see the final i.'],
+['Closures','What does this log?','for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}','0 1 2','3 3 3','0 0 0','2 2 2','let creates a new binding per iteration.'],
+['Types','What does typeof undeclaredVar return?','','"undefined"','ReferenceError','null','"object"','typeof is safe for undeclared names.'],
+['Strict Mode','Inside a plain function in strict mode, this is:','','undefined','window','globalThis','null','Strict mode removes default global binding.'],
+['Arrays','What does [1, 2, 3].reduce((a, b) => a + b) return?','','6','123','undefined','[1,2,3]','Sums the elements.'],
+['Numbers','Number.MAX_SAFE_INTEGER equals:','','2^53 - 1','2^63 - 1','2^32','Infinity','Beyond this integers lose precision.'],
+['Operators','What does 0 || "x" evaluate to?','','"x"','0','true','undefined','|| returns the first truthy operand.'],
+['Operators','What does void 0 evaluate to?','','undefined','null','0','NaN','void always yields undefined.'],
+['Arrays','What is a.length after delete a[1] for a = [1, 2, 3]?','','3','2','1','undefined','delete leaves a hole and keeps the length.'],
+['Arrays','What does Array.from({ length: 3 }, (_, i) => i * 2) return?','','[0, 2, 4]','[2, 4, 6]','[0, 1, 2]','[undefined, undefined, undefined]','The map callback receives the index i.'],
+['Equality','What does "1" == 1 evaluate to?','','true','false','TypeError','undefined','Loose equality coerces types.']
+],
+DSA: [
+['Complexity','Worst-case time complexity of binary search on a sorted array of size n?','','O(log n)','O(1)','O(n)','O(n log n)','The search space halves each step.'],
+['Trees','In a Binary Search Tree, left subtree keys are:','','Less than root','Greater than root','Equal to root only','Random','BST invariant.'],
+['Graphs','Which algorithm finds shortest paths with non-negative edge weights?','','Dijkstra','DFS','Kruskal','Topological Sort','Dijkstra handles non-negative weights.'],
+['DP','Dynamic programming is best suited for problems with:','','Overlapping subproblems & optimal substructure','Greedy choice only','No recursion','O(1) space','DP reuses overlapping subproblem results.'],
+['Stacks','Which data structure follows LIFO order?','','Stack','Queue','Heap','Deque','Last-In, First-Out.'],
+['Graphs','Which data structure drives breadth-first search?','','Queue','Stack','Heap','Trie','BFS explores level by level using a queue.'],
+['Graphs','Which structure does iterative DFS use?','','Stack','Queue','Priority queue','Hash set only','Recursion also uses the call stack.'],
+['Sorting','Worst-case time complexity of merge sort?','','O(n log n)','O(n)','O(n^2)','O(log n)','Always divides and merges in n log n.'],
+['Sorting','Worst-case time complexity of quicksort with a bad pivot?','','O(n^2)','O(n log n)','O(n)','O(log n)','Unbalanced partitions degrade it.'],
+['Sorting','Heap sort time and extra space?','','O(n log n), O(1)','O(n), O(n)','O(n^2), O(1)','O(n log n), O(n)','It sorts in place.'],
+['Heaps','Time to build a binary heap from n elements via heapify?','','O(n)','O(n log n)','O(log n)','O(n^2)','The sift-down sum is linear.'],
+['Hashing','Average insertion cost in a hash table with good hashing?','','O(1)','O(log n)','O(n)','O(n log n)','Constant on average.'],
+['Graphs','Which algorithm builds a minimum spanning tree?','','Kruskal','Dijkstra','Bellman-Ford','Topological sort','Kruskal and Prim build MSTs.'],
+['Graphs','Topological ordering exists only for:','','Directed acyclic graphs','Any graph','Undirected trees only','Complete graphs','Cycles prevent a linear ordering.'],
+['Graphs','Which algorithm handles negative edge weights?','','Bellman-Ford','Dijkstra','Prim','Kruskal','Bellman-Ford also detects negative cycles.'],
+['Trees','How many edges does a tree with n nodes have?','','n - 1','n','n + 1','n/2','A tree is connected and acyclic.'],
+['Trees','Height of a balanced BST with n nodes?','','O(log n)','O(n)','O(1)','O(n log n)','Balanced trees keep logarithmic height.'],
+['Trees','Allowed AVL balance factors?','','-1, 0, 1','0 only','-2 to 2','Any integer','Subtree heights differ by at most 1.'],
+['Trees','Inorder traversal of a BST yields:','','Keys in ascending order','Keys in descending order','Level order','Random order','Left, root, right.'],
+['Lists','Time and space to reverse a singly linked list iteratively?','','O(n) time, O(1) space','O(n) time, O(n) space','O(n^2) time','O(log n) time','Reverse pointers in place.'],
+['Lists','Which algorithm detects a cycle in a linked list in O(1) space?','','Floyd\'s tortoise and hare','Dijkstra','Binary search','Merge sort','Two pointers moving at different speeds.'],
+['Recursion','Extra space used by recursive DFS on a tree of height h?','','O(h)','O(1)','O(n^2)','O(log n) always','Call stack depth equals height.'],
+['Sorting','Which of these sorts is stable?','','Merge sort','Heap sort','Standard quicksort','Selection sort','Merge sort preserves equal-key order.'],
+['Graphs','Space needed by an adjacency matrix?','','O(V^2)','O(V + E)','O(E)','O(V)','One cell per vertex pair.'],
+['Graphs','Space needed by an adjacency list?','','O(V + E)','O(V^2)','O(E^2)','O(V)','Stores each edge once or twice.'],
+['Tries','Lookup time of a word of length L in a trie?','','O(L)','O(n)','O(log n)','O(L^2)','Depends only on word length.'],
+['Arrays','Amortized cost of appending to a dynamic array?','','O(1)','O(n)','O(log n)','O(n^2)','Resizing cost is spread out.'],
+['Trees','Maximum nodes in a binary tree of height h (root at height 0)?','','2^(h+1) - 1','2^h','h^2','2h + 1','Full tree at every level.'],
+['Graphs','Edges in a complete undirected graph on n vertices?','','n(n-1)/2','n^2','n-1','2^n','Choose 2 of n.'],
+['Recursion','Time complexity of naive recursive Fibonacci?','','Exponential, O(2^n)','O(n)','O(log n)','O(n^2)','It recomputes subproblems.'],
+['DP','Time complexity of memoized Fibonacci?','','O(n)','O(2^n)','O(log n)','O(n^2)','Each subproblem is computed once.'],
+['DP','Time complexity of 0/1 knapsack DP with n items and capacity W?','','O(nW)','O(n + W)','O(2^n)','O(n log W)','Table of n by W states.'],
+['DP','Time complexity of LCS for strings of lengths m and n?','','O(mn)','O(m + n)','O(m log n)','O(2^m)','One cell per prefix pair.'],
+['Disjoint Sets','Union-Find with path compression and union by rank costs, amortized:','','Nearly constant (inverse Ackermann)','O(n)','O(log n)','O(n log n)','Effectively constant.'],
+['Heaps','In a 0-indexed array heap, parent of index i is:','','floor((i - 1) / 2)','2i + 1','i / 2 + 1','i - 1','Children are 2i+1 and 2i+2.'],
+['Heaps','Extract-min on a binary heap costs:','','O(log n)','O(1)','O(n)','O(n log n)','Sift down after replacing the root.'],
+['Techniques','The sliding window technique is mainly used for:','','Contiguous subarray or substring problems','Graph coloring','Hashing collisions','Tree balancing','Maintains a moving range.'],
+['Techniques','Two pointers on a sorted array to find a pair with a given sum take:','','O(n)','O(n^2)','O(log n)','O(n log n)','Move pointers inward.'],
+['Selection','Average time of quickselect?','','O(n)','O(n log n)','O(log n)','O(n^2)','Only one side is explored.'],
+['Sorting','Time complexity of counting sort for n items with range k?','','O(n + k)','O(n log n)','O(nk)','O(k^2)','Counts occurrences.'],
+['Sorting','Which sort is O(n) on a nearly sorted array?','','Insertion sort','Selection sort','Heap sort','Quick sort (naive)','Few shifts are needed.'],
+['Greedy','Huffman coding is an example of:','','A greedy algorithm','Dynamic programming','Backtracking','Divide and conquer','It repeatedly merges the two smallest frequencies.'],
+['Backtracking','Which classic problem is solved with backtracking?','','N-Queens','Dijkstra','Merge sort','Counting sort','Place and undo choices.'],
+['Recurrence','Solve T(n) = 2T(n/2) + n.','','O(n log n)','O(n)','O(n^2)','O(log n)','Master theorem case 2.'],
+['Recurrence','Solve T(n) = T(n/2) + 1.','','O(log n)','O(n)','O(1)','O(n log n)','Binary-search style recurrence.'],
+['Arrays','Kadane\'s algorithm computes the maximum subarray sum in:','','O(n)','O(n^2)','O(log n)','O(n log n)','Single pass.'],
+['Graphs','Floyd-Warshall computes all-pairs shortest paths in:','','O(V^3)','O(V^2)','O(VE)','O(V log V)','Three nested loops over vertices.'],
+['Graphs','Which technique checks if a graph is bipartite?','','BFS two-coloring','Kruskal','Heap sort','Binary search','Alternate colors by level.'],
+['Queues','Why use a circular queue?','','Reuse freed slots without shifting elements','Sort the data','Reduce recursion','Hash keys','Indices wrap around.'],
+['Trees','Height bound of a red-black tree with n nodes?','','At most 2 log2(n + 1)','Exactly log2 n','n','n/2','It is approximately balanced.']
+]
+};
+
+    let trackSetCounter = JSON.parse(localStorage.getItem('rg_track_set_v1') || '{}');
+    function getNextSetNumber(trackId) { return Number(trackSetCounter[trackId] || 1); }
+    function advanceSetNumber(trackId) {
+      const next = Number(trackSetCounter[trackId] || 1) + 1;
+      trackSetCounter[trackId] = next;
+      localStorage.setItem('rg_track_set_v1', JSON.stringify(trackSetCounter));
+      return next;
+    }
+
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+    const distinctNums = (n, lo, hi) => { const s = new Set(); while (s.size < n) s.add(rnd(lo, hi)); return [...s]; };
+    const fmtArr = a => '[' + a.join(', ') + ']';
+    const pyMod = (a, b) => a - b * Math.floor(a / b);
+    const WORDS = ['programming','algorithm','compiler','database','variable','function','interface','iterator','framework','debugging','recursion','assessment','placement','scheduler','pointer','network','semantic','container','abstract','pipeline'];
+
+    function hashStr(s) {
+      let h1 = 5381, h2 = 52711;
+      for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = ((h1 * 33) ^ c) >>> 0; h2 = ((h2 * 31) + c) >>> 0; }
+      return h1.toString(36) + h2.toString(36) + s.length.toString(36);
+    }
+    function qSig(text, code) { return hashStr(String(text || '').trim() + '\n' + String(code || '').trim()); }
+
+    function mkQ(topic, text, code, correct, wrongs, expl) {
+      correct = String(correct);
+      const w = [];
+      for (const x of wrongs) { const s = String(x); if (s !== correct && !w.includes(s)) w.push(s); }
+      for (const pad of ['None of the above', 'Compilation / runtime error', 'Cannot be determined']) {
+        if (w.length >= 3) break;
+        if (pad !== correct && !w.includes(pad)) w.push(pad);
+      }
+      const opts = shuffle([correct, ...shuffle(w).slice(0, 3)]);
+      return { topic, text, code: code || '', options: opts, correct: opts.indexOf(correct), explanation: expl, sig: qSig(text, code) };
+    }
+    const numWrongs = n => [n + 1, n - 1, n + 2, n - 2, n * 2, n + 3, n - 3, n + 10].filter(x => x !== n);
+
+    const BANK = {};
+    Object.keys(BANK_ROWS).forEach(t => {
+      BANK[t] = BANK_ROWS[t].map(r => mkQ(r[0], r[1], r[2], r[3], [r[4], r[5], r[6]], r[7]));
+    });
+
+    const sliceStep = (w, i, j, k) => { let o = ''; for (let x = i; x < j && x < w.length; x += k) o += w[x]; return o; };
+
+    const GEN = {
+      PYTHON: [
+        () => { const a = pick([-1, 1]) * rnd(5, 60), b = pick([-1, 1]) * rnd(2, 9); const q = Math.floor(a / b), r = pyMod(a, b);
+          return mkQ('Operators', 'What does this print in Python 3?', `print(${a} // ${b}, ${a} % ${b})`, `${q} ${r}`, [`${Math.trunc(a / b)} ${a % b}`, `${q + 1} ${r}`, `${q} ${-r + 1}`, `${q - 1} ${r + b}`], 'Python floors the quotient, and % takes the sign of the divisor.'); },
+        () => { const w = pick(WORDS), i = rnd(0, 2), j = rnd(i + 3, w.length), k = rnd(1, 3); const o = sliceStep(w, i, j, k);
+          return mkQ('Slicing', 'What does this print?', `s = "${w}"\nprint(s[${i}:${j}:${k}])`, o, [sliceStep(w, i, j - 1, k), sliceStep(w, i + 1, j, k), sliceStep(w, i, j, k + 1), sliceStep(w, i, j + 1, k)], 'Slice start:stop:step excludes the stop index.'); },
+        () => { const a = rnd(1, 5), b = rnd(15, 40), m = rnd(2, 5), d = rnd(2, 4); let s = 0; for (let x = a; x < b; x++) if (x % d === 0) s += x * m;
+          return mkQ('Comprehensions', 'What does this print?', `print(sum([x * ${m} for x in range(${a}, ${b}) if x % ${d} == 0]))`, s, numWrongs(s).concat([s + m, s - m]), 'Sum the multiples of the divisor in the range, each scaled.'); },
+        () => { const a = rnd(0, 10), b = rnd(30, 90), c = rnd(2, 7); const n = Math.max(0, Math.ceil((b - a) / c));
+          return mkQ('Range', 'What does this print?', `print(len(range(${a}, ${b}, ${c})))`, n, numWrongs(n), 'len(range) is ceil((stop - start) / step).'); },
+        () => { const a = rnd(1, 6), b = rnd(10, 60), c = rnd(2, 6); let s = 0; for (let x = a; x < b; x += c) s += x;
+          return mkQ('Range', 'What does this print?', `print(sum(range(${a}, ${b}, ${c})))`, s, numWrongs(s).concat([s + b, s - a]), 'Add start, start+step, ... while below stop.'); },
+        () => { const a = rnd(2, 9), b = rnd(2, 6), m = rnd(3, 13); const r = Math.pow(a, b) % m;
+          return mkQ('Operators', 'What does this print?', `print(${a} ** ${b} % ${m})`, r, [...Array(m).keys()].filter(x => x !== r).concat([Math.pow(a, b)]), '** binds tighter than %.'); },
+        () => { const w = pick(WORDS), ch = pick('aeiourstn'.split('')); const useCount = Math.random() < 0.5; const ans = useCount ? w.split(ch).length - 1 : w.indexOf(ch);
+          return mkQ('Strings', 'What does this print?', `print("${w}".${useCount ? 'count' : 'find'}("${ch}"))`, ans, numWrongs(ans).concat([-1, 0]), useCount ? 'count tallies non-overlapping occurrences.' : 'find returns the first index or -1.'); },
+        () => { const m = rnd(3, 12), n = rnd(2, 20); const r = Math.min(n, m);
+          return mkQ('Sets', 'What does this print?', `print(len({x % ${m} for x in range(${n})}))`, r, numWrongs(r).concat([n, m]), 'The set keeps distinct remainders.'); },
+        () => { const n = rnd(20, 1000); const r = n.toString(2).split('1').length - 1;
+          return mkQ('Bitwise', 'What does this print?', `print(bin(${n}).count("1"))`, r, numWrongs(r).concat([n.toString(2).length]), 'Counts set bits in the binary representation.'); },
+        () => { const k = rnd(0, 20); const f = x => { const fl = Math.floor(x); return fl % 2 === 0 ? fl : fl + 1; };
+          return mkQ('Built-ins', 'What does this print?', `print(round(${k}.5), round(${k + 1}.5))`, `${f(k + .5)} ${f(k + 1.5)}`, [`${k + 1} ${k + 2}`, `${k} ${k + 1}`, `${k + 1} ${k + 1}`, `${k} ${k + 2}`], 'Python rounds exact halves to the nearest even integer.'); },
+        () => { const n = rnd(30, 300); const r = (2n ** BigInt(n)).toString().length;
+          return mkQ('Integers', 'How many digits does this print?', `print(len(str(2 ** ${n})))`, r, numWrongs(r), 'Python integers are arbitrary precision; digits = floor(n log10 2) + 1.'); },
+        () => { const arr = distinctNums(5, 1, 9), p = rnd(0, 4); const rest = arr.slice(); const x = rest.splice(p, 1)[0];
+          return mkQ('Lists', 'What does this print?', `lst = ${fmtArr(arr)}\nprint(lst.pop(${p}), lst)`, `${x} ${fmtArr(rest)}`, [`${arr[arr.length - 1]} ${fmtArr(arr.slice(0, -1))}`, `${x} ${fmtArr(arr)}`, `${arr[p]} ${fmtArr(arr.filter((_, i) => i !== p + 1))}`, `${p} ${fmtArr(rest)}`], 'pop(i) removes and returns the element at index i.'); }
+      ],
+      CPP: [
+        () => { const T = pick([['char', 1], ['short', 2], ['int', 4], ['long long', 8], ['double', 8], ['float', 4]]), n = rnd(2, 12);
+          return mkQ('Types', 'On a typical 64-bit platform, what does this print?', `${T[0]} arr[${n}];\ncout << sizeof(arr);`, n * T[1], [n, n * 4 + 4, n * 8 + 8, n * T[1] * 2, n + T[1]], 'sizeof an array is element count times element size.'); },
+        () => { const a = pick([-1, 1]) * rnd(5, 60), b = pick([-1, 1]) * rnd(2, 9); const q = Math.trunc(a / b), r = a - b * q;
+          return mkQ('Operators', 'What does this print in C++11 or later?', `cout << ${a} / ${b} << " " << ${a} % ${b};`, `${q} ${r}`, [`${Math.floor(a / b)} ${pyMod(a, b)}`, `${q + 1} ${r}`, `${q} ${-r + 1}`, `${q - 1} ${r + b}`], 'C++ truncates toward zero; % takes the sign of the dividend.'); },
+        () => { const k = rnd(0, 2); let a, b, code, r;
+          if (k === 0) { a = rnd(1, 63); b = rnd(1, 63); const op = pick(['&', '|', '^']); code = `cout << (${a} ${op} ${b});`; r = op === '&' ? a & b : op === '|' ? a | b : a ^ b; }
+          else if (k === 1) { a = rnd(1, 15); b = rnd(1, 5); code = `cout << (${a} << ${b});`; r = a << b; }
+          else { a = rnd(16, 200); b = rnd(1, 4); code = `cout << (${a} >> ${b});`; r = a >> b; }
+          return mkQ('Bitwise', 'What does this print?', code, r, [a & b, a | b, a ^ b, a + b, r + 1, r * 2, a].filter(x => x !== r), 'Evaluate the bitwise operation on the binary values.'); },
+        () => { const a = rnd(0, 5), b = rnd(15, 40), c = rnd(2, 5); let s = 0; for (let i = a; i < b; i += c) s += i;
+          return mkQ('Loops', 'What does this print?', `int s = 0;\nfor (int i = ${a}; i < ${b}; i += ${c}) s += i;\ncout << s;`, s, numWrongs(s).concat([s + b, s - a]), 'Sum every c-th value from the start while below the bound.'); },
+        () => { const arr = distinctNums(6, 1, 99), k = rnd(1, 5);
+          return mkQ('Pointers', 'What does this print?', `int arr[] = {${arr.join(', ')}};\nint* p = arr;\np += ${k};\ncout << *p << " " << *(p - 1);`, `${arr[k]} ${arr[k - 1]}`, [`${arr[k - 1]} ${arr[k]}`, `${arr[k + 1] === undefined ? arr[0] : arr[k + 1]} ${arr[k]}`, `${arr[k]} ${arr[k] }`, `${arr[0]} ${arr[k]}`, `${arr[k - 1]} ${arr[k - 1]}`], 'Pointer arithmetic advances by whole elements.'); },
+        () => { const x = rnd(12, 200), y = rnd(12, 200); const g = (a, b) => b === 0 ? a : g(b, a % b); const r = g(x, y);
+          return mkQ('Recursion', 'What does this print?', `int g(int a, int b) { return b == 0 ? a : g(b, a % b); }\ncout << g(${x}, ${y});`, r, numWrongs(r).concat([x * y / r, x + y]), 'This is the Euclidean algorithm for the GCD.'); },
+        () => { const v = rnd(200, 255), w = rnd(10, 100); const r = (v + w) % 256;
+          return mkQ('Types', 'What does this print?', `unsigned char c = ${v};\nc += ${w};\ncout << (int)c;`, r, [v + w, r + 1, r - 1, v, w], 'unsigned char wraps modulo 256.'); },
+        () => { let a = rnd(1, 9), b = rnd(1, 9); if (a === b) b++; const r = a > b ? b + 1 : b;
+          return mkQ('Operators', 'What does this print?', `int x = ${a}, y = ${b};\nbool r = (x > y) && (++y > 0);\ncout << y;`, r, [a, b, b + 1, b - 1, a + 1].filter(x => x !== r), '&& short-circuits; ++y runs only when x > y.'); },
+        () => { const n = rnd(2, 9), k = rnd(1, 9), m = rnd(2, 8); const s = n * k + m * (m - 1) / 2;
+          return mkQ('STL', 'What does this print?', `vector<int> v(${n}, ${k});\nfor (int i = 0; i < ${m}; i++) v.push_back(i);\nint sum = 0;\nfor (int x : v) sum += x;\ncout << v.size() << " " << sum;`, `${n + m} ${s}`, [`${n + m} ${s + m}`, `${n} ${s}`, `${m} ${s}`, `${n + m + 1} ${s}`, `${n + m} ${n * k}`], 'Initial n copies of k, then values 0..m-1 appended.'); },
+        () => { const k = rnd(1, 25); const c = String.fromCharCode(97 + k);
+          return mkQ('Chars', 'What does this print?', `char c = 'a' + ${k};\ncout << c;`, c, [String.fromCharCode(96 + k), String.fromCharCode(98 + k), String.fromCharCode(99 + k), String(97 + k)], "'a' is 97; adding k gives the k-th next letter."); },
+        () => { const w = pick(WORDS), i = rnd(0, 3), l = rnd(2, 4);
+          return mkQ('Strings', 'What does this print?', `string s = "${w}";\ncout << s.substr(${i}, ${l});`, w.substr(i, l), [w.substr(i + 1, l), w.substr(i, l + 1), w.substr(i, l - 1), w.substr(Math.max(0, i - 1), l)], 'substr(pos, len) takes len characters starting at pos.'); },
+        () => { const a = rnd(0, 20), n = rnd(2, 9);
+          return mkQ('Storage', 'What does this print?', `int f() { static int c = ${a}; return ++c; }\nint main() {\n  for (int i = 0; i < ${n - 1}; i++) f();\n  cout << f();\n}`, a + n, numWrongs(a + n), 'The static is initialized once and persists across calls.'); },
+        () => { const n = rnd(3, 15), strict = Math.random() < 0.5; const r = strict ? n * (n - 1) / 2 : n * (n + 1) / 2;
+          return mkQ('Loops', 'How many times does cnt++ execute?', `int cnt = 0;\nfor (int i = 0; i < ${n}; i++)\n  for (int j = 0; j ${strict ? '<' : '<='} i; j++) cnt++;\ncout << cnt;`, r, numWrongs(r).concat([n * n]), 'Count inner iterations for each i and add them.'); }
+      ],
+      C: [
+        () => { const T = pick([['char', 1], ['short', 2], ['int', 4], ['long long', 8], ['double', 8], ['float', 4]]), n = rnd(2, 12);
+          return mkQ('Types', 'On a typical 64-bit platform, what does this print?', `${T[0]} arr[${n}];\nprintf("%zu", sizeof(arr));`, n * T[1], [n, n * 4 + 4, n * 8 + 8, n * T[1] * 2, n + T[1]], 'sizeof an array is element count times element size.'); },
+        () => { const a = pick([-1, 1]) * rnd(5, 60), b = pick([-1, 1]) * rnd(2, 9); const q = Math.trunc(a / b), r = a - b * q;
+          return mkQ('Operators', 'What does this print in C99?', `printf("%d %d", ${a} / ${b}, ${a} % ${b});`, `${q} ${r}`, [`${Math.floor(a / b)} ${pyMod(a, b)}`, `${q + 1} ${r}`, `${q} ${-r + 1}`, `${q - 1} ${r + b}`], 'C99 truncates toward zero.'); },
+        () => { const a = rnd(2, 9), b = rnd(2, 9), v = rnd(0, 1);
+          if (v === 0) { const r = a + a * b + b; return mkQ('Macros', 'What does this print?', `#define SQ(x) x*x\nprintf("%d", SQ(${a}+${b}));`, r, [(a + b) * (a + b), a * a + b * b, r + 1, r - a], 'The macro expands textually: a+b*a+b.'); }
+          const r = a + a * b; return mkQ('Macros', 'What does this print?', `#define DBL(x) x+x\nprintf("%d", DBL(${a})*${b});`, r, [2 * a * b, (a + a) * b + 1, r + a, a * b], 'Expands to a+a*b with no parentheses.'); },
+        () => { const hex = Math.random() < 0.5; const n = hex ? rnd(16, 4095) : rnd(8, 500); const r = n.toString(hex ? 16 : 8);
+          return mkQ('Format', 'What does this print?', `printf("${hex ? '%x' : '%o'}", ${n});`, r, [n.toString(hex ? 8 : 16), String(n), n.toString(2), '0x' + r, r.toUpperCase() === r ? r + '0' : r.toUpperCase()], 'Format the value in the requested base.'); },
+        () => { const w = pick(WORDS), useSize = Math.random() < 0.5; const r = useSize ? w.length + 1 : w.length;
+          return mkQ('Strings', 'What does this print?', `printf("%d", (int)${useSize ? 'sizeof' : 'strlen'}("${w}"));`, r, [w.length, w.length + 1, w.length - 1, w.length + 2, 8], useSize ? 'sizeof a literal includes the null byte.' : 'strlen excludes the null byte.'); },
+        () => { const arr = distinctNums(6, 1, 99), k = rnd(1, 5);
+          return mkQ('Pointers', 'What does this print?', `int arr[] = {${arr.join(', ')}};\nint *p = arr;\np += ${k};\nprintf("%d %d", *p, *(p - 1));`, `${arr[k]} ${arr[k - 1]}`, [`${arr[k - 1]} ${arr[k]}`, `${arr[0]} ${arr[k]}`, `${arr[k]} ${arr[k]}`, `${arr[k - 1]} ${arr[k - 1]}`, `${arr[Math.min(k + 1, 5)]} ${arr[k]}`], 'Pointer arithmetic moves by elements.'); },
+        () => { const k = rnd(1, 25), asChar = Math.random() < 0.5; const r = asChar ? String.fromCharCode(65 + k) : 65 + k;
+          return mkQ('Chars', 'What does this print?', `printf("${asChar ? '%c' : '%d'}", 'A' + ${k});`, r, asChar ? [String.fromCharCode(64 + k), String.fromCharCode(66 + k), String(65 + k), 'A'] : [64 + k, 66 + k, k, 97 + k], "'A' is 65 in ASCII."); },
+        () => { const n = rnd(5, 500); const r = n & (n - 1);
+          return mkQ('Bitwise', 'What does this print?', `int n = ${n};\nprintf("%d", n & (n - 1));`, r, [n, n - 1, n ^ (n - 1), r + 1, n | (n - 1), 0].filter(x => x !== r), 'n & (n-1) clears the lowest set bit.'); },
+        () => { const a = rnd(1, 20), b = rnd(1, 9), c = rnd(1, 9), d = rnd(5, 40), e = rnd(2, 5); const r = a + b * c - Math.trunc(d / e);
+          return mkQ('Operators', 'What does this print?', `printf("%d", ${a} + ${b} * ${c} - ${d} / ${e});`, r, [(a + b) * c - Math.trunc(d / e), a + b * c - d / e, r + 1, r - 1, (a + b * c - d) / e].map(x => Math.trunc(x)), '* and / bind tighter than + and -, and / is integer division.'); },
+        () => { const a = rnd(1, 50), pre = Math.random() < 0.5; const j = pre ? 2 * (a + 1) : 2 * a;
+          return mkQ('Operators', 'What does this print?', `int i = ${a};\nint j = ${pre ? '++i' : 'i++'} * 2;\nprintf("%d %d", i, j);`, `${a + 1} ${j}`, [`${a} ${j}`, `${a + 1} ${pre ? 2 * a : 2 * (a + 1)}`, `${a} ${2 * a + 2}`, `${a + 2} ${j}`], pre ? '++i increments before use.' : 'i++ yields the old value.'); },
+        () => { const v = rnd(200, 255), w = rnd(10, 100); const r = (v + w) % 256;
+          return mkQ('Types', 'What does this print?', `unsigned char c = ${v};\nc += ${w};\nprintf("%d", c);`, r, [v + w, r + 1, r - 1, v, w], 'unsigned char wraps modulo 256.'); },
+        () => { const a = rnd(1, 9), b = rnd(1, 9), c = rnd(1, 9); const r = ((a < b ? 1 : 0) < c) ? 1 : 0;
+          return mkQ('Operators', 'What does this print?', `printf("%d", ${a} < ${b} < ${c});`, r, [r === 1 ? 0 : 1, 2, a < b && b < c ? 1 : 0, -1].filter(x => x !== r), 'Comparison chains evaluate left to right as 0 or 1.'); },
+        () => { const a = rnd(0, 5), b = rnd(15, 40), c = rnd(2, 5); let s = 0; for (let i = a; i < b; i += c) s += i;
+          return mkQ('Loops', 'What does this print?', `int i, s = 0;\nfor (i = ${a}; i < ${b}; i += ${c}) s += i;\nprintf("%d", s);`, s, numWrongs(s).concat([s + b]), 'Sum every c-th value from the start while below the bound.'); },
+        () => { const n = rnd(5, 9), x = rnd(1, 30), y = rnd(1, 30);
+          return mkQ('Arrays', 'What does this print?', `int a[${n}] = {${x}, ${y}};\nint s = 0;\nfor (int i = 0; i < ${n}; i++) s += a[i];\nprintf("%d", s);`, x + y, [x, y, x + y + 1, x * y, n * x].filter(v => v !== x + y), 'Unlisted elements are zero-initialized.'); },
+        () => { const neg = Math.random() < 0.5, ip = rnd(1, 50), fp = rnd(1, 9); const f = (neg ? '-' : '') + ip + '.' + fp; const r = neg ? -ip : ip;
+          return mkQ('Types', 'What does this print?', `printf("%d", (int)(${f}));`, r, [r + 1, r - 1, neg ? ip : -ip, Math.round(parseFloat(f))].filter(v => v !== r), 'Casting to int truncates toward zero.'); }
+      ],
+      JAVA: [
+        () => { const a = pick([-1, 1]) * rnd(5, 60), b = rnd(2, 9), fm = Math.random() < 0.5;
+          if (fm) { const r = pyMod(a, b); return mkQ('Math', 'What does this print?', `System.out.println(Math.floorMod(${a}, ${b}) + " " + (${a} % ${b}));`, `${r} ${a % b}`, [`${a % b} ${r}`, `${r} ${r}`, `${a % b} ${a % b}`, `${r + 1} ${a % b}`], 'floorMod takes the sign of the divisor; % the sign of the dividend.'); }
+          const q = Math.trunc(a / b); return mkQ('Operators', 'What does this print?', `System.out.println(${a} / ${b} + " " + ${a} % ${b});`, `${q} ${a % b}`, [`${Math.floor(a / b)} ${pyMod(a, b)}`, `${q + 1} ${a % b}`, `${q} ${a % b + 1}`, `${q - 1} ${a % b}`], 'Java integer division truncates toward zero.'); },
+        () => { const a = rnd(1, 9), b = rnd(1, 9), c = rnd(1, 9), d = rnd(1, 9), s = pick(['x', 'k', 'z', 'q', 'm']);
+          return mkQ('Strings', 'What does this print?', `System.out.println(${a} + ${b} + "${s}" + ${c} + ${d});`, `${a + b}${s}${c}${d}`, [`${a}${b}${s}${c}${d}`, `${a + b}${s}${c + d}`, `${a}${b}${s}${c + d}`, `${a + b + c + d}${s}`], 'Concatenation is left to right; numbers add until a String appears.'); },
+        () => { const k = rnd(1, 24), asInt = Math.random() < 0.5;
+          return asInt ? mkQ('Chars', 'What does this print?', `System.out.println('a' + ${k});`, 97 + k, [String.fromCharCode(97 + k), 96 + k, 98 + k, k], "char + int promotes to int (code point).") : mkQ('Chars', 'What does this print?', `char c = 'a';\nc += ${k};\nSystem.out.println(c);`, String.fromCharCode(97 + k), [String(97 + k), String.fromCharCode(96 + k), String.fromCharCode(98 + k), String.fromCharCode(97 + k + 1)], 'Compound assignment narrows back to char.'); },
+        () => { const k = rnd(1, 50); const r = Number(BigInt.asIntN(32, 2147483647n + BigInt(k)));
+          return mkQ('Overflow', 'What does this print?', `int x = Integer.MAX_VALUE;\nx += ${k};\nSystem.out.println(x);`, r, [2147483647 + k, 2147483647, -r, r + 1, 0], 'int overflow wraps to negative values.'); },
+        () => { const v = rnd(128, 400); const r = Number(BigInt.asIntN(8, BigInt(v)));
+          return mkQ('Casting', 'What does this print?', `int v = ${v};\nSystem.out.println((byte) v);`, r, [v, v - 256 + 1, v % 128, -r, 127], 'A byte keeps only the low 8 bits as a signed value.'); },
+        () => { const n = rnd(8, 500), k = rnd(1, 6), unsigned = Math.random() < 0.5; const r = unsigned ? ((-n) >>> k) : ((-n) >> k);
+          return mkQ('Operators', 'What does this print?', `int x = -${n};\nSystem.out.println(x ${unsigned ? '>>>' : '>>'} ${k});`, r, [(-n) >> k, (-n) >>> k, n >> k, -(n >> k), (-n) << k, r + 1].filter(x => x !== r), unsigned ? '>>> fills with zeros.' : '>> preserves the sign.'); },
+        () => { const arr = distinctNums(5, 10, 99), p = rnd(1, 3); const rest = arr.slice(); rest.splice(p, 1);
+          return mkQ('Collections', 'What does this print?', `List<Integer> list = new ArrayList<>(List.of(${arr.join(', ')}));\nlist.remove(${p});\nSystem.out.println(list);`, fmtArr(rest), [fmtArr(arr.filter((_, i) => i !== p + 1)), fmtArr(arr.filter((_, i) => i !== p - 1)), fmtArr(arr.slice(0, -1)), fmtArr(arr.slice(1))], 'remove(int) removes by index.'); },
+        () => { const v = rnd(-200, 400); const r = v >= -128 && v <= 127;
+          return mkQ('Boxing', 'What does this print?', `Integer a = ${v}, b = ${v};\nSystem.out.println(a == b);`, r, [!r, 'Compilation error', 'Runtime exception'], 'Integer caches values from -128 to 127, so == only works there.'); },
+        () => { const a = rnd(1, 40), mul = Math.random() < 0.5; const r = mul ? a * (a + 2) : 2 * a + 2;
+          return mkQ('Operators', 'What does this print?', `int i = ${a};\nint r = i++ ${mul ? '*' : '+'} ++i;\nSystem.out.println(r + " " + i);`, `${r} ${a + 2}`, [`${r + 1} ${a + 2}`, `${r} ${a + 1}`, `${mul ? a * (a + 1) : 2 * a + 1} ${a + 2}`, `${mul ? (a + 1) * (a + 2) : 2 * a + 3} ${a + 2}`], 'i++ yields the old value, then ++i increments again.'); },
+        () => { const w = pick(WORDS), t = rnd(0, 2); let code, r, wr;
+          if (t === 0) { const i = rnd(0, 3), j = rnd(i + 2, w.length - 1); r = w.substring(i, j); code = `System.out.println("${w}".substring(${i}, ${j}));`; wr = [w.substring(i, j + 1), w.substring(i + 1, j), w.substring(i, j - 1), w.substring(i - 1 < 0 ? 0 : i - 1, j)]; }
+          else if (t === 1) { const ch = pick(w.split('')); r = w.indexOf(ch); code = `System.out.println("${w}".indexOf('${ch}'));`; wr = numWrongs(r).concat([w.lastIndexOf(ch), -1]); }
+          else { const ch = pick(w.split('')); r = w.lastIndexOf(ch); code = `System.out.println("${w}".lastIndexOf('${ch}'));`; wr = numWrongs(r).concat([w.indexOf(ch), -1]); }
+          return mkQ('Strings', 'What does this print?', code, r, wr, 'Apply the String method with zero-based indexes (end exclusive for substring).'); },
+        () => { const arr = Array.from({ length: 8 }, () => rnd(1, 6)); const u = new Set(arr).size;
+          return mkQ('Collections', 'What does this print?', `Set<Integer> set = new HashSet<>(Arrays.asList(${arr.join(', ')}));\nSystem.out.println(set.size());`, u, numWrongs(u).concat([8]), 'A set keeps only distinct elements.'); },
+        () => { const w = pick(WORDS.filter(x => x.length >= 6)), p = rnd(0, 3); const rev = w.split('').reverse().join(''); const r = rev.slice(0, p) + 'X' + rev.slice(p);
+          return mkQ('Strings', 'What does this print?', `StringBuilder sb = new StringBuilder("${w}");\nsb.reverse().insert(${p}, 'X');\nSystem.out.println(sb);`, r, [w.slice(0, p) + 'X' + w.slice(p), rev, rev.slice(0, p + 1) + 'X' + rev.slice(p + 1), rev + 'X'], 'reverse mutates the builder, then insert places X at the index.'); },
+        () => { const v = rnd(-30, 30) + 0.5; const r = Math.floor(v + 0.5);
+          return mkQ('Math', 'What does this print?', `System.out.println(Math.round(${v}));`, r, [r - 1, r + 1, Math.floor(v), Math.ceil(v), Math.trunc(v)].filter(x => x !== r), 'Math.round returns floor(x + 0.5).'); },
+        () => { const a = pick('abcdefghij'.split('')), b = pick('mnopqrstuv'.split('')); const r = a.charCodeAt(0) - b.charCodeAt(0);
+          return mkQ('Strings', 'What does this print?', `System.out.println("${a}".compareTo("${b}"));`, r, [-r, r + 1, r - 1, -1, 1].filter(x => x !== r), 'compareTo returns the difference of the first differing chars.'); },
+        () => { const n = rnd(3, 12), strict = Math.random() < 0.5; const r = strict ? n * (n - 1) / 2 : n * (n + 1) / 2;
+          return mkQ('Loops', 'What does this print?', `int cnt = 0;\nfor (int i = 0; i < ${n}; i++)\n  for (int j = 0; j ${strict ? '<' : '<='} i; j++) cnt++;\nSystem.out.println(cnt);`, r, numWrongs(r).concat([n * n]), 'Add the inner iterations for each i.'); }
+      ],
+      JAVASCRIPT: [
+        () => { const a = rnd(2, 40), b = rnd(2, 9);
+          return mkQ('Coercion', 'What does this log?', `console.log("${a}" + ${b}, "${a}" - ${b}, "${a}" * ${b});`, `${a}${b} ${a - b} ${a * b}`, [`${a + b} ${a - b} ${a * b}`, `${a}${b} ${a}${b} ${a * b}`, `${a + b} ${a}${b} ${a}${b}`, `${a}${b} NaN ${a * b}`], '+ concatenates with a string; - and * coerce to numbers.'); },
+        () => { const n = rnd(2, 99), m = rnd(1, 9), t = rnd(0, 3); let code, r;
+          if (t === 0) { code = `parseInt("${n}px")`; r = n; } else if (t === 1) { code = `parseInt("px${n}")`; r = 'NaN'; } else if (t === 2) { code = `parseInt("${n}.${m}")`; r = n; } else { code = `Number("${n}px")`; r = 'NaN'; }
+          return mkQ('Numbers', 'What does this evaluate to?', `console.log(${code});`, r, [n, 'NaN', 0, n + m / 10, `${n}px`, 'undefined'], 'parseInt reads leading digits; Number requires the whole string to be numeric.'); },
+        () => { const arr = distinctNums(6, 1, 50), i = rnd(0, 2), j = rnd(i + 2, 6), d = rnd(1, 3), useSlice = Math.random() < 0.5; let r, wr;
+          if (useSlice) { r = fmtArr(arr.slice(i, j)); wr = [fmtArr(arr.slice(i, j + 1)), fmtArr(arr.slice(i + 1, j)), fmtArr(arr.slice(i, j - 1)), fmtArr(arr.slice(i + 1, j + 1))];
+            return mkQ('Arrays', 'What does this log?', `console.log([${arr.join(', ')}].slice(${i}, ${j}));`, r, wr, 'slice(start, end) excludes end and does not mutate.'); }
+          const c = arr.slice(); c.splice(i, d); r = fmtArr(c); const rem = arr.slice(i, i + d);
+          return mkQ('Arrays', 'What does this log?', `const a = [${arr.join(', ')}];\na.splice(${i}, ${d});\nconsole.log(a);`, r, [fmtArr(rem), fmtArr(arr.slice(0, i)), fmtArr(arr.filter((_, x) => x !== i + d)), fmtArr(arr)], 'splice mutates the array by removing d items from index i.'); },
+        () => { const arr = distinctNums(4, 1, 9), m = rnd(2, 4), s = rnd(0, 5); const r = arr.reduce((acc, x) => acc * m + x, s);
+          return mkQ('Arrays', 'What does this log?', `console.log([${arr.join(', ')}].reduce((acc, x) => acc * ${m} + x, ${s}));`, r, numWrongs(r).concat([arr.reduce((a, x) => a + x, 0)]), 'Fold left: acc = acc * m + x.'); },
+        () => { const arr = distinctNums(9, 1, 60), d = rnd(2, 5); const r = arr.filter(x => x % d === 0).length;
+          return mkQ('Arrays', 'What does this log?', `console.log([${arr.join(', ')}].filter(x => x % ${d} === 0).length);`, r, numWrongs(r).filter(x => x >= 0).concat([9]), 'Count elements divisible by d.'); },
+        () => { const k = rnd(0, 2); let code, r, wr;
+          if (k === 0) { const n = rnd(1, 999); code = `-${n} >>> 0`; r = 4294967296 - n; wr = [-n, n, 4294967296 - n + 1, 2147483648 - n]; }
+          else if (k === 1) { const f = (rnd(1, 90) + rnd(1, 9) / 10) * pick([-1, 1]); code = `${f} | 0`; r = f | 0; wr = [Math.round(f), Math.floor(f), Math.ceil(f), f].filter(x => x !== r); }
+          else { const f = rnd(1, 90) + rnd(1, 9) / 10; code = `~~${f}`; r = ~~f; wr = [r + 1, r - 1, -r, -r - 1, f].filter(x => x !== r); }
+          return mkQ('Bitwise', 'What does this log?', `console.log(${code});`, r, wr, 'Bitwise operators convert operands to 32-bit integers.'); },
+        () => { const arr = shuffle([...distinctNums(2, 1, 9), ...distinctNums(2, 10, 99), ...distinctNums(1, 100, 300)]); const r = fmtArr(arr.slice().sort());
+          return mkQ('Sorting', 'What does this log?', `console.log([${arr.join(', ')}].sort());`, r, [fmtArr(arr.slice().sort((a, b) => a - b)), fmtArr(arr.slice().sort((a, b) => b - a)), fmtArr(arr.slice().sort().reverse()), fmtArr(arr)], 'Default sort converts elements to strings first.'); },
+        () => { const n = rnd(1, 40);
+          return mkQ('Operators', 'What does this log?', `let a = ${n};\nconsole.log(a++ + ++a, a);`, `${2 * n + 2} ${n + 2}`, [`${2 * n + 1} ${n + 2}`, `${2 * n + 2} ${n + 1}`, `${2 * n + 3} ${n + 2}`, `${2 * n} ${n + 2}`], 'a++ yields n then increments; ++a increments to n+2.'); },
+        () => { const s = rnd(2, 9), n = rnd(2, 8);
+          return mkQ('Closures', 'What does this log?', `function make(step) {\n  let c = 0;\n  return () => (c += step);\n}\nconst f = make(${s});\nfor (let i = 0; i < ${n - 1}; i++) f();\nconsole.log(f());`, s * n, numWrongs(s * n).concat([s, n]), 'The closure retains c across calls.'); },
+        () => { const w = pick(WORDS), n = rnd(2, 6), L = rnd(w.length + 2, w.length + 6), ch = pick(['*', '#', '-']); const t = Math.random() < 0.5;
+          return t ? mkQ('Strings', 'What does this log?', `console.log("${w}".repeat(${n}).length);`, w.length * n, numWrongs(w.length * n).concat([w.length + n]), 'repeat concatenates n copies.')
+                   : mkQ('Strings', 'What does this log?', `console.log("${w}".padStart(${L}, "${ch}"));`, w.padStart(L, ch), [w.padEnd(L, ch), w.padStart(L - 1, ch), w.padStart(L + 1, ch), w], 'padStart left-pads up to the target length.'); },
+        () => { const ls = shuffle('ABCDEFGH'.split('')).slice(0, 4), d = rnd(0, 100);
+          const code = `console.log("${ls[0]}");\nsetTimeout(() => console.log("${ls[1]}"), ${d});\nPromise.resolve().then(() => console.log("${ls[2]}"));\nconsole.log("${ls[3]}");`;
+          const r = [ls[0], ls[3], ls[2], ls[1]].join(' ');
+          return mkQ('Async', 'In what order are the letters logged?', code, r, [[ls[0], ls[1], ls[2], ls[3]], [ls[0], ls[2], ls[3], ls[1]], [ls[0], ls[3], ls[1], ls[2]], [ls[0], ls[1], ls[3], ls[2]]].map(x => x.join(' ')), 'Sync code, then microtasks (Promise), then timers.'); },
+        () => { const n = rnd(2, 5), useVar = Math.random() < 0.5; const r = useVar ? Array(n).fill(n).join(' ') : Array.from({ length: n }, (_, i) => i).join(' ');
+          return mkQ('Closures', 'What does this log (one value per line, shown space-separated)?', `for (${useVar ? 'var' : 'let'} i = 0; i < ${n}; i++) {\n  setTimeout(() => console.log(i), 0);\n}`, r, [Array(n).fill(n - 1).join(' '), Array.from({ length: n }, (_, i) => i).join(' '), Array(n).fill(n).join(' '), Array(n).fill('undefined').join(' '), Array.from({ length: n }, (_, i) => i + 1).join(' ')], useVar ? 'var shares one binding; callbacks run after the loop.' : 'let creates a fresh binding per iteration.'); },
+        () => { const n = rnd(3, 8), first = rnd(1, 99), rest = distinctNums(n - 1, 1, 99);
+          return mkQ('Destructuring', 'What does this log?', `const [x, ...rest] = [${[first, ...rest].join(', ')}];\nconsole.log(rest.length, x);`, `${n - 1} ${first}`, [`${n} ${first}`, `${n - 1} ${rest[0]}`, `${n - 2} ${first}`, `${first} ${n - 1}`], 'Rest collects the remaining elements after x.'); },
+        () => { const arr = distinctNums(6, -50, 90), useMax = Math.random() < 0.5; const r = useMax ? Math.max(...arr) : Math.min(...arr);
+          return mkQ('Math', 'What does this log?', `console.log(Math.${useMax ? 'max' : 'min'}(...[${arr.join(', ')}]));`, r, arr.filter(x => x !== r).slice(0, 3).concat(['NaN']), 'Spread passes each element as an argument.'); }
+      ],
+      DSA: [
+        () => { const n = rnd(10, 5000); const r = Math.floor(Math.log2(n)) + 1;
+          return mkQ('Binary Search', `What is the worst-case number of comparisons binary search needs on a sorted array of ${n} elements?`, '', r, numWrongs(r).concat([Math.ceil(n / 2)]), 'It is floor(log2 n) + 1.'); },
+        () => { const h = rnd(3, 12), t = rnd(0, 2); let text, r;
+          if (t === 0) { text = `How many nodes are in a perfect binary tree of height ${h} (root at height 0)?`; r = 2 ** (h + 1) - 1; }
+          else if (t === 1) { text = `How many leaves are in a perfect binary tree of height ${h} (root at height 0)?`; r = 2 ** h; }
+          else { const i = rnd(5, 200); text = `A full binary tree has ${i} internal nodes. How many leaves does it have?`; r = i + 1; }
+          return mkQ('Trees', text, '', r, numWrongs(r).concat([r * 2, Math.floor(r / 2)]), 'Apply the perfect/full binary tree formulas.'); },
+        () => { const n = rnd(5, 60), t = rnd(0, 3); let text, r;
+          if (t === 0) { text = `Maximum edges in a simple undirected graph with ${n} vertices?`; r = n * (n - 1) / 2; }
+          else if (t === 1) { text = `How many edges does a spanning tree of a connected graph with ${n} vertices have?`; r = n - 1; }
+          else if (t === 2) { text = `Maximum edges in a simple directed graph with ${n} vertices and no self-loops?`; r = n * (n - 1); }
+          else { text = `Maximum edges in a DAG with ${n} vertices?`; r = n * (n - 1) / 2; }
+          return mkQ('Graphs', text, '', r, [n * n, n, n - 1, n * (n - 1) / 2, n * (n - 1), n * (n + 1) / 2, r + 1].filter(x => x !== r), 'Use the standard edge-count bounds.'); },
+        () => { const i = rnd(1, 60), t = rnd(0, 2); let text, r;
+          if (t === 0) { text = `In a 0-indexed array-based binary heap, what is the index of the parent of node ${i}?`; r = Math.floor((i - 1) / 2); }
+          else if (t === 1) { text = `In a 0-indexed array-based binary heap, what is the index of the left child of node ${i}?`; r = 2 * i + 1; }
+          else { text = `In a 0-indexed array-based binary heap, what is the index of the right child of node ${i}?`; r = 2 * i + 2; }
+          return mkQ('Heaps', text, '', r, [Math.floor(i / 2), 2 * i, 2 * i + 1, 2 * i + 2, Math.floor((i - 1) / 2), i + 1, i - 1].filter(x => x !== r), 'Children are 2i+1 and 2i+2; parent is floor((i-1)/2).'); },
+        () => { const isStack = Math.random() < 0.5, ops = [], vals = shuffle(distinctNums(6, 1, 99)); let nxt = 0; const st = []; const log = [];
+          for (let s = 0; s < 8; s++) { if (st.length > 0 && (Math.random() < 0.4 || nxt >= vals.length)) { const v = isStack ? st.pop() : st.shift(); log.push(isStack ? 'pop()' : 'dequeue()'); } else if (nxt < vals.length) { st.push(vals[nxt]); log.push(`${isStack ? 'push' : 'enqueue'}(${vals[nxt]})`); nxt++; } }
+          const r = st.length ? fmtArr(st) : '[]';
+          const alt = st.slice().reverse();
+          return mkQ(isStack ? 'Stacks' : 'Queues', `Starting from an empty ${isStack ? 'stack' : 'queue'}, these operations run in order: ${log.join(', ')}. What remains (${isStack ? 'bottom to top' : 'front to back'})?`, '', r, [fmtArr(alt), fmtArr(st.slice(1)), fmtArr(st.slice(0, -1)), fmtArr(st.length ? st.slice(1).concat(st.slice(0, 1)) : [0])], isStack ? 'Pop removes the most recent push.' : 'Dequeue removes the oldest element.'); },
+        () => { const t = rnd(0, 2); let code, r;
+          if (t === 0) { const n = rnd(5, 60); code = `for (i = 1; i <= n; i++)\n  for (j = 1; j <= i; j++)\n    work();   // n = ${n}`; r = n * (n + 1) / 2; return mkQ('Complexity', 'Exactly how many times does work() execute?', code, r, numWrongs(r).concat([n * n]), 'Sum 1..n.'); }
+          const k = rnd(2, 5), n = rnd(20, 5000); let c = 0, i = 1; while (i <= n) { c++; i *= k; }
+          return mkQ('Complexity', 'Exactly how many times does work() execute?', `for (i = 1; i <= n; i *= ${k})\n  work();   // n = ${n}`, c, numWrongs(c), 'i grows geometrically.'); },
+        () => { const arr = shuffle(distinctNums(6, 1, 9)); let sw = 0; const a = arr.slice(); for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length - 1 - i; j++) if (a[j] > a[j + 1]) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; sw++; }
+          return mkQ('Sorting', `How many swaps does bubble sort perform on [${arr.join(', ')}]?`, '', sw, numWrongs(sw).filter(x => x >= 0), 'Swaps equal the number of inversions.'); },
+        () => { const t = rnd(0, 2); let text, r;
+          if (t === 0) { const R = rnd(3, 9), C = rnd(3, 9); let ways = 1n; for (let i = 1; i <= R - 1; i++) ways = ways * BigInt(C - 1 + i) / BigInt(i); r = ways; text = `How many distinct paths exist from the top-left to bottom-right of a ${R}x${C} grid moving only right or down?`; }
+          else if (t === 1) { const n = rnd(5, 25); let a = 1n, b = 1n; for (let i = 0; i < n; i++) { [a, b] = [b, a + b]; } r = a; text = `How many ways can you climb ${n} stairs taking 1 or 2 steps at a time?`; }
+          else { const n = rnd(3, 10); let c = 1n; for (let i = 0; i < n; i++) c = c * 2n * BigInt(2 * i + 1) / BigInt(i + 2); r = c; text = `How many structurally distinct BSTs can be built with ${n} distinct keys?`; }
+          const rn = Number(r); return mkQ('DP', text, '', rn, numWrongs(rn).concat([Math.round(rn * 1.5)]), 'Apply the combinatorial / DP recurrence.'); },
+        () => { const m = pick([5, 7, 8, 9, 10, 11]), keys = Array.from({ length: 8 }, () => rnd(10, 99)); const cnt = {}; keys.forEach(k => cnt[k % m] = (cnt[k % m] || 0) + 1); const best = Math.max(...Object.values(cnt)); const bucket = Object.keys(cnt).find(b => cnt[b] === best);
+          if (Object.values(cnt).filter(v => v === best).length > 1) return null;
+          return mkQ('Hashing', `A chained hash table uses h(k) = k mod ${m}. Keys inserted: ${keys.join(', ')}. Which bucket holds the most keys?`, '', bucket, [...Array(m).keys()].filter(x => String(x) !== bucket), 'Compute k mod m for each key and tally.'); },
+        () => { const vals = distinctNums(7, 1, 99), t = rnd(0, 2); const ins = (n, v) => !n ? { v } : (v < n.v ? (n.l = ins(n.l, v), n) : (n.r = ins(n.r, v), n));
+          let root = null; vals.forEach(v => root = ins(root, v));
+          const pre = n => n ? [n.v, ...pre(n.l), ...pre(n.r)] : [], ino = n => n ? [...ino(n.l), n.v, ...ino(n.r)] : [], post = n => n ? [...post(n.l), ...post(n.r), n.v] : [], ht = n => n ? 1 + Math.max(ht(n.l), ht(n.r)) : -1;
+          const lvl = n => { const o = [], q = [n]; while (q.length) { const x = q.shift(); if (!x) continue; o.push(x.v); q.push(x.l, x.r); } return o; };
+          const ord = `Keys inserted in order: ${vals.join(', ')} into an empty BST.`;
+          if (t === 2) { const h = ht(root); return mkQ('Trees', `${ord} What is the height of the tree (edges on the longest root-to-leaf path)?`, '', h, numWrongs(h).filter(x => x >= 0), 'Build the BST and measure the longest path.'); }
+          const isPre = t === 0, r = fmtArr(isPre ? pre(root) : post(root));
+          return mkQ('Trees', `${ord} What is the ${isPre ? 'preorder' : 'postorder'} traversal?`, '', r, [fmtArr(ino(root)), fmtArr(lvl(root)), fmtArr(isPre ? post(root) : pre(root)), fmtArr(vals)], isPre ? 'Preorder is root, left, right.' : 'Postorder is left, right, root.'); },
+        () => { const arr = distinctNums(7, 1, 99), r = rnd(1, 6), k = rnd(0, 6); const ans = arr[(k + r) % 7];
+          return mkQ('Arrays', `The array [${arr.join(', ')}] is rotated left by ${r} positions. What is the element at index ${k}?`, '', ans, [arr[k], arr[(k - r + 7) % 7], arr[(k + r + 1) % 7], arr[(k + r + 6) % 7]], 'After a left rotation by r, new[k] = old[(k + r) mod n].'); },
+        () => { const arr = shuffle(distinctNums(6, 1, 9)), k = rnd(1, 2); const b = arr.slice(); for (let p = 0; p < k; p++) for (let j = 0; j < b.length - 1 - p; j++) if (b[j] > b[j + 1]) [b[j], b[j + 1]] = [b[j + 1], b[j]];
+          const s = arr.slice(); for (let p = 0; p < k; p++) { let m = p; for (let j = p + 1; j < s.length; j++) if (s[j] < s[m]) m = j; [s[p], s[m]] = [s[m], s[p]]; }
+          const ins = arr.slice(); for (let i = 1; i <= k; i++) { const x = ins[i]; let j = i - 1; while (j >= 0 && ins[j] > x) { ins[j + 1] = ins[j]; j--; } ins[j + 1] = x; }
+          return mkQ('Sorting', `What is [${arr.join(', ')}] after ${k} full pass${k > 1 ? 'es' : ''} of bubble sort (ascending)?`, '', fmtArr(b), [fmtArr(s), fmtArr(ins), fmtArr(arr), fmtArr(b.slice().reverse())], 'Each pass bubbles the largest remaining element to the end.'); },
+        () => { const a = rnd(12, 180), b = rnd(12, 180), t = rnd(0, 2); const gcd = (x, y) => y === 0 ? x : gcd(y, x % y); const g = gcd(a, b); let text, r;
+          if (t === 0) { text = `What is gcd(${a}, ${b})?`; r = g; } else if (t === 1) { text = `What is lcm(${a}, ${b})?`; r = a * b / g; } else { let x = a, y = b, c = 0; while (y) { [x, y] = [y, x % y]; c++; } text = `How many modulo steps does the Euclidean algorithm take to compute gcd(${a}, ${b}) (until the remainder is 0)?`; r = c; }
+          return mkQ('Math', text, '', r, numWrongs(r).concat([a * b, a + b]), 'Apply the Euclidean algorithm.'); },
+        () => { const a = rnd(1, 8), b = rnd(2, 4), c = rnd(0, 3); const bc = b ** c; let r;
+          const lg = Math.log(a) / Math.log(b);
+          if (a < bc) r = c === 0 ? 'O(1)' : `O(n^${c})`; else if (a === bc) r = c === 0 ? 'O(log n)' : `O(n^${c} log n)`; else r = Number.isInteger(Math.round(lg * 1e9) / 1e9) ? `O(n^${Math.round(lg)})` : `O(n^log_${b}(${a}))`;
+          const alts = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n^2)', 'O(n^3)', `O(n^${c} log n)`, `O(n^${c})`, `O(n^log_${b}(${a}))`];
+          return mkQ('Recurrences', `Using the Master Theorem, solve T(n) = ${a}T(n/${b}) + n^${c}.`, '', r, alts, 'Compare a with b^c.'); }
+      ]
+    };
+
+    function generateQuestion(trackId) {
+      const gens = GEN[trackId] || GEN.DSA;
+      for (let tries = 0; tries < 10; tries++) { const q = pick(gens)(); if (q) return q; }
+      return null;
+    }
+
+    // ---- permanent question history (per user, per track) ----
+    const QH_KEY = 'rg_qhist_v2';
+    const NEXT_KEY = 'rg_nextset_v2';
+    const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
+    function userKeyFor(email) { return String(email || 'guest@rankgreed.dev').toLowerCase(); }
+    function curUserKey() { return userKeyFor(currentUser && currentUser.email); }
+    function getSeenSet(trackId, ukey = curUserKey()) { const s = readJSON(QH_KEY, {}); return new Set(((s[ukey] || {})[trackId]) || []); }
+    function markSeen(trackId, sigs, ukey = curUserKey()) {
+      const s = readJSON(QH_KEY, {});
+      s[ukey] = s[ukey] || {};
+      const set = new Set(s[ukey][trackId] || []);
+      sigs.forEach(x => set.add(x));
+      s[ukey][trackId] = [...set];
+      localStorage.setItem(QH_KEY, JSON.stringify(s));
+    }
+
+    function generateFreshSet(trackId, seen) {
+      const used = new Set(seen);
+      const out = [];
+      for (const q of shuffle(BANK[trackId] || [])) {
+        if (out.length >= QUESTIONS_PER_TEST) break;
+        if (!used.has(q.sig)) { used.add(q.sig); out.push(q); }
+      }
+      let attempts = 0;
+      while (out.length < QUESTIONS_PER_TEST && attempts < 30000) {
+        attempts++;
+        const q = generateQuestion(trackId);
+        if (!q || used.has(q.sig)) continue;
+        used.add(q.sig);
+        out.push(q);
+      }
+      return shuffle(out).map((q, i) => ({ ...q, id: i + 1 }));
+    }
+
+    function prepareNextSet(trackId) {
+      const store = readJSON(NEXT_KEY, {});
+      const uk = curUserKey();
+      store[uk] = store[uk] || {};
+      store[uk][trackId] = generateFreshSet(trackId, getSeenSet(trackId));
+      localStorage.setItem(NEXT_KEY, JSON.stringify(store));
+    }
+
+    function pickExamQuestions(trackId) {
+      const store = readJSON(NEXT_KEY, {});
+      const uk = curUserKey();
+      const seen = getSeenSet(trackId);
+      const pending = ((store[uk] || {})[trackId]) || [];
+      const valid = pending.length > 0 && pending.every(q => q.sig && !seen.has(q.sig));
+      if (store[uk]) { delete store[uk][trackId]; localStorage.setItem(NEXT_KEY, JSON.stringify(store)); }
+      const qs = valid ? pending : generateFreshSet(trackId, seen);
+      return qs.map((q, i) => ({ ...q, id: i + 1 }));
+    }
+
+    function migrateOldHistory() {
+      if (localStorage.getItem('rg_qhist_migrated_v2')) return;
+      (testHistory || []).forEach(a => {
+        const sigs = (a.details || []).map(d => qSig(String(d.text || '').replace(/\s*\[Question Set #\d+.*?\]\s*$/, ''), d.code));
+        if (sigs.length) markSeen(a.trackId, sigs, userKeyFor(a.userEmail));
+      });
+      localStorage.setItem('rg_qhist_migrated_v2', '1');
+    }
+
+    // State
+    let currentUser = JSON.parse(localStorage.getItem('rg_user') || 'null');
+    let testHistory = JSON.parse(localStorage.getItem('rg_history_v1') || '[]');
+    let lastResult = JSON.parse(localStorage.getItem('rg_last_result') || 'null');
+    let authMode = 'signup';
+
+    let exam = {
+      trackId: 'PYTHON',
+      questions: [],
+      idx: 0,
+      answers: {},
+      visited: {},
+      review: {},
+      secLeft: DURATION_SEC,
+      paused: false,
+      timer: null
+    };
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.getElementById('toastBox').appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function getUserAttempts() {
+      if (!currentUser) return [];
+      const key = (currentUser.email || '').toLowerCase();
+      return testHistory.filter(item => (item.userEmail || '').toLowerCase() === key);
+    }
+
+    function formatDateTime(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function renderHomeHistory() {
+      const histSec = document.getElementById('loggedInHistorySection');
+      const guestBtns = document.getElementById('guestHeroBtns');
+      const authBtns = document.getElementById('loggedInHeroBtns');
+
+      if (!currentUser) {
+        histSec.classList.add('hidden');
+        guestBtns.classList.remove('hidden');
+        authBtns.classList.add('hidden');
+        document.getElementById('homeKicker').textContent = 'RankGreed • IT Placement & Assessment Hub';
+        document.getElementById('homeTitle').textContent = "Let's prepare for IT job assessments.";
+        return;
+      }
+
+      histSec.classList.remove('hidden');
+      guestBtns.classList.add('hidden');
+      authBtns.classList.remove('hidden');
+      document.getElementById('homeKicker').textContent = `Signed in as ${currentUser.name || currentUser.email}`;
+      document.getElementById('homeTitle').textContent = `Welcome back, ${currentUser.name || 'Candidate'}.`;
+      document.getElementById('historyHeading').textContent = `Mock Tests Taken (${getUserAttempts().length}) — Results & Dates`;
+
+      const attempts = getUserAttempts();
+      const container = document.getElementById('historyContent');
+
+      if (attempts.length === 0) {
+        container.innerHTML = `
+          <div class="empty-history">
+            <span>You haven't completed any mock tests yet. Start a 50-question, 90-minute test to see your results and dates here.</span>
+            <button class="btn btn-primary btn-sm" onclick="go('dashboard')">Choose a Track</button>
+          </div>
+        `;
+        return;
+      }
+
+      const rows = attempts.map((a, index) => `
+        <tr>
+          <td>#${attempts.length - index}</td>
+          <td><strong>${a.trackName}</strong> (${a.trackId})</td>
+          <td><strong style="color:var(--accent);">${a.score.toFixed(2)} / ${a.maxScore}</strong></td>
+          <td>${a.accuracy.toFixed(1)}%</td>
+          <td><span style="color:var(--emerald);font-weight:700;">${a.correct}</span> / <span style="color:var(--rose);font-weight:700;">${a.wrong}</span> / ${a.skip}</td>
+          <td>${formatDateTime(a.dateTaken)}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="viewAttemptById('${a.attemptId}')">View Result</button></td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Attempt</th>
+                <th>Mock Test Track</th>
+                <th>Result (Score)</th>
+                <th>Accuracy</th>
+                <th>C / W / Skip</th>
+                <th>Date &amp; Time Taken</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function scrollToHistory() {
+      const el = document.getElementById('loggedInHistorySection');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function syncHeader() {
+      const loggedIn = Boolean(currentUser);
+      document.getElementById('userChip').classList.toggle('hidden', !loggedIn);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !loggedIn);
+      document.getElementById('topLoginBtn').classList.toggle('hidden', loggedIn);
+      document.getElementById('topSignupBtn').classList.toggle('hidden', loggedIn);
+      if (loggedIn) {
+        document.getElementById('userChipLabel').textContent = currentUser.name || currentUser.email;
+        document.getElementById('dashWelcome').textContent = `Welcome, ${currentUser.name || 'Candidate'} — Choose Track`;
+      }
+      const userAttempts = getUserAttempts();
+      if (userAttempts.length > 0) {
+        const latest = userAttempts[0];
+        const b = document.getElementById('lastScoreBadge');
+        b.classList.remove('hidden');
+        b.textContent = `Latest (${latest.trackName}): ${latest.score.toFixed(2)} • ${formatDateTime(latest.dateTaken)}`;
+      } else {
+        document.getElementById('lastScoreBadge').classList.add('hidden');
+      }
+      renderHomeHistory();
+    }
+
+    function go(view, tab) {
+      if (view === 'dashboard' && !currentUser) {
+        go('auth', 'login');
+        toast('Please sign up or log in to access your Dashboard.');
+        return;
+      }
+      ['home', 'auth', 'dashboard', 'exam', 'results'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      if (view === 'auth' && tab) setAuthMode(tab);
+      if (view === 'dashboard') renderDashboard();
+      if (view === 'home') renderHomeHistory();
+      syncHeader();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('tabSignup').classList.toggle('active', isSignup);
+      document.getElementById('tabLogin').classList.toggle('active', !isSignup);
+      document.getElementById('nameField').classList.toggle('hidden', !isSignup);
+      document.getElementById('authName').required = isSignup;
+      document.getElementById('authSubmitBtn').textContent = isSignup ? 'Sign Up & Open Dashboard' : 'Login & Open Dashboard';
+      document.getElementById('googleBtnLabel').textContent = isSignup ? 'Sign Up with Google (OAuth 2.0)' : 'Login with Google (OAuth 2.0)';
+    }
+
+    function completeAuth(userObj) {
+      currentUser = userObj;
+      localStorage.setItem('rg_user', JSON.stringify(currentUser));
+      syncHeader();
+      toast(`Signed in as ${userObj.name}. Opening Dashboard...`);
+      go('dashboard');
+    }
+
+    function signOutUser() {
+      if (exam.timer) clearInterval(exam.timer);
+      if (googleAccessToken && window.google && google.accounts && google.accounts.oauth2) {
+        google.accounts.oauth2.revoke(googleAccessToken, () => {});
+        googleAccessToken = null;
+      }
+      currentUser = null;
+      localStorage.removeItem('rg_user');
+      syncHeader();
+      toast('Logged out.');
+      go('home');
+    }
+
+    function submitAuthForm(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const name = authMode === 'signup'
+        ? document.getElementById('authName').value.trim()
+        : (email.split('@')[0] || 'Candidate');
+      completeAuth({ name, email, provider: 'email' });
+    }
+
+    let googleAccessToken = null;
+
+    function getGoogleClientId() {
+      return GOOGLE_CLIENT_ID || document.getElementById('googleClientIdInput').value.trim() || localStorage.getItem('rg_google_client_id') || '';
+    }
+
+    function triggerGoogleOAuth() {
+      const clientId = getGoogleClientId();
+      if (!clientId) {
+        completeAuth({ name: 'Google User', email: 'google.candidate@rankgreed.dev', provider: 'google-oauth2-demo' });
+        toast('Demo mode: no Google Client ID configured, so no real Google sign-in happened.');
+        return;
+      }
+      if (location.protocol === 'file:') {
+        toast('Google sign-in needs http(s), e.g. http://localhost:5500 added as an Authorized JavaScript origin. It will not work from file://.');
+        return;
+      }
+      if (!(window.google && google.accounts && google.accounts.oauth2)) {
+        toast('Google Identity Services script has not loaded. Check your connection or ad blocker.');
+        return;
+      }
+      localStorage.setItem('rg_google_client_id', clientId);
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'openid profile email',
+        callback: async (resp) => {
+          if (!resp || resp.error || !resp.access_token) {
+            toast('Google sign-in failed: ' + ((resp && (resp.error_description || resp.error)) || 'no token returned'));
+            return;
+          }
+          try {
+            const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: `Bearer ${resp.access_token}` }
+            });
+            if (!r.ok) throw new Error('userinfo ' + r.status);
+            const info = await r.json();
+            if (!info.email || info.email_verified === false) {
+              toast('Google account has no verified email.');
+              return;
+            }
+            googleAccessToken = resp.access_token;
+            completeAuth({ name: info.name || info.email, email: info.email, picture: info.picture || '', provider: 'google-oauth2' });
+          } catch (err) {
+            toast('Could not read your Google profile. Sign-in cancelled.');
+          }
+        },
+        error_callback: (err) => {
+          toast('Google sign-in closed or blocked' + (err && err.type ? ` (${err.type})` : '') + '.');
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: 'select_account' });
+    }
+
+    function renderDashboard() {
+      const grid = document.getElementById('trackGrid');
+      grid.innerHTML = TRACKS.map(t => `
+        <article class="track-card">
+          <span class="track-badge">${t.id}</span>
+          <h3>${t.name}</h3>
+          <p>${t.desc}</p>
+          <div class="track-meta">
+            <span>50 Questions</span>
+            <span>90 Minutes</span>
+            <span>${getSeenSet(t.id).size} completed</span>
+          </div>
+          <button class="btn btn-primary" onclick="startExam('${t.id}')">Start ${t.name} Mock Test</button>
+        </article>
+      `).join('');
+    }
+
+    function startExam(trackId, explicitSetNum = null) {
+      const track = TRACKS.find(t => t.id === trackId) || TRACKS[0];
+      const setNum = explicitSetNum || getNextSetNumber(track.id);
+      if (exam.timer) clearInterval(exam.timer);
+      exam = {
+        trackId: track.id,
+        trackName: track.name,
+        setNumber: setNum,
+        questions: pickExamQuestions(track.id),
+        idx: 0,
+        answers: {},
+        visited: { 1: true },
+        review: {},
+        secLeft: DURATION_SEC,
+        paused: false,
+        timer: null
+      };
+      document.getElementById('examTrackLabel').textContent = `${track.name} Mock Test • Set #${setNum}`;
+      document.getElementById('examHeading').textContent = `${track.name} • Set #${setNum} • 50 Questions • 90 Minutes`;
+      document.getElementById('pauseBtn').textContent = 'Pause';
+      go('exam');
+      renderQ();
+      updateTimerUI();
+      exam.timer = setInterval(() => {
+        if (exam.paused) return;
+        exam.secLeft--;
+        updateTimerUI();
+        if (exam.secLeft <= 0) finishExam();
+      }, 1000);
+    }
+
+    function fmtClock(sec) {
+      const s = Math.max(0, sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById('timerPill');
+      el.textContent = fmtClock(exam.secLeft);
+      el.classList.remove('warn', 'danger');
+      if (exam.secLeft <= 120) el.classList.add('danger');
+      else if (exam.secLeft <= 600) el.classList.add('warn');
+    }
+
+    function togglePause() {
+      exam.paused = !exam.paused;
+      document.getElementById('pauseBtn').textContent = exam.paused ? 'Resume' : 'Pause';
+      toast(exam.paused ? 'Timer paused.' : 'Timer resumed.');
+    }
+
+    function renderQ() {
+      const q = exam.questions[exam.idx];
+      exam.visited[q.id] = true;
+      document.getElementById('qCounter').textContent = `Question ${q.id} of ${exam.questions.length}`;
+      document.getElementById('qTopic').textContent = q.topic;
+      document.getElementById('qText').textContent = q.text;
+
+      const codeEl = document.getElementById('qCode');
+      if (q.code) {
+        codeEl.textContent = q.code;
+        codeEl.classList.remove('hidden');
+      } else {
+        codeEl.classList.add('hidden');
+      }
+
+      const optsEl = document.getElementById('qOpts');
+      const labels = ['A', 'B', 'C', 'D'];
+      const chosen = exam.answers[q.id];
+      optsEl.innerHTML = q.options.map((txt, i) => {
+        const sel = chosen === i;
+        return `
+          <div class="opt-item ${sel ? 'selected' : ''}" onclick="pickOpt(${i})">
+            <span class="opt-key">${labels[i]}</span>
+            <span>${txt}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('prevBtn').disabled = exam.idx === 0;
+      document.getElementById('revBtn').textContent = exam.review[q.id] ? 'Unmark Review' : 'Mark Review';
+      renderPalette();
+    }
+
+    function pickOpt(i) {
+      const q = exam.questions[exam.idx];
+      exam.answers[q.id] = i;
+      renderQ();
+    }
+
+    function clearAns() {
+      const q = exam.questions[exam.idx];
+      delete exam.answers[q.id];
+      renderQ();
+    }
+
+    function toggleReview() {
+      const q = exam.questions[exam.idx];
+      exam.review[q.id] = !exam.review[q.id];
+      renderQ();
+    }
+
+    function saveAndNext() {
+      if (exam.idx < exam.questions.length - 1) {
+        exam.idx++;
+        renderQ();
+      } else {
+        openModal('submitModal');
+      }
+    }
+
+    function moveQ(delta) {
+      const next = exam.idx + delta;
+      if (next >= 0 && next < exam.questions.length) {
+        exam.idx = next;
+        renderQ();
+      }
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('paletteGrid');
+      let ansCount = 0;
+      grid.innerHTML = exam.questions.map((q, i) => {
+        const hasA = exam.answers[q.id] !== undefined;
+        const hasR = Boolean(exam.review[q.id]);
+        if (hasA) ansCount++;
+        let cls = '';
+        if (hasA && hasR) cls = 'ans-rev';
+        else if (hasR) cls = 'rev';
+        else if (hasA) cls = 'ans';
+        else if (exam.visited[q.id]) cls = 'not-ans';
+        if (i === exam.idx) cls += ' current';
+        return `<button class="p-btn ${cls}" onclick="exam.idx=${i};renderQ();">${q.id}</button>`;
+      }).join('');
+      document.getElementById('palStats').textContent = `${ansCount}/${exam.questions.length} Ans`;
+    }
+
+    function openModal(id) {
+      if (id === 'submitModal') {
+        const ans = Object.keys(exam.answers).length;
+        document.getElementById('submitSummaryText').textContent =
+          `You have answered ${ans} out of ${exam.questions.length} questions. Submit now to see your score?`;
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function displayResultRecord(rec) {
+      document.getElementById('resTitle').textContent = `${rec.trackName} Mock Test — Score & Results (${formatDateTime(rec.dateTaken)})`;
+      document.getElementById('resScore').textContent = `${rec.score.toFixed(2)} / ${rec.maxScore}`;
+      document.getElementById('resAcc').textContent = `${rec.accuracy.toFixed(1)}%`;
+      document.getElementById('resCorrect').textContent = rec.correct;
+      document.getElementById('resWrong').textContent = rec.wrong;
+      document.getElementById('resSkip').textContent = rec.skip;
+      document.getElementById('resTime').textContent = fmtClock(rec.elapsed);
+      document.getElementById('reattemptBtn').onclick = () => startExam(rec.trackId);
+
+      const labels = ['A', 'B', 'C', 'D'];
+      document.getElementById('reviewContainer').innerHTML = (rec.details || []).map(d => {
+        const yourTxt = d.userAns !== undefined ? `${labels[d.userAns]}. ${d.options[d.userAns]}` : 'Unattempted';
+        const corrTxt = `${labels[d.correct]}. ${d.options[d.correct]}`;
+        return `
+          <div class="rev-card ${d.status}">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <strong>Q${d.id}. ${d.text}</strong>
+              <span class="topic-tag">${d.topic}</span>
+            </div>
+            <div style="font-size:13px;margin-bottom:6px;">
+              Your Answer: <strong>${yourTxt}</strong> • Correct: <strong style="color:var(--emerald);">${corrTxt}</strong>
+            </div>
+            <div style="font-size:13px;color:var(--muted);">${d.explanation}</div>
+          </div>
+        `;
+      }).join('');
+
+      go('results');
+    }
+
+    function viewAttemptById(attemptId) {
+      const found = testHistory.find(item => item.attemptId === attemptId);
+      if (found) {
+        displayResultRecord(found);
+      } else {
+        toast('Attempt details not found.');
+      }
+    }
+
+    function finishExam() {
+      closeModal('submitModal');
+      if (exam.finished || !exam.questions.length) return;
+      exam.finished = true;
+      if (exam.timer) clearInterval(exam.timer);
+
+      let correct = 0, wrong = 0, skip = 0;
+      const details = exam.questions.map(q => {
+        const userAns = exam.answers[q.id];
+        let status = 'skip';
+        if (userAns === undefined) { skip++; }
+        else if (userAns === q.correct) { correct++; status = 'ok'; }
+        else { wrong++; status = 'bad'; }
+        return { ...q, userAns, status };
+      });
+
+      const score = (correct * POS_MARKS) - (wrong * NEG_MARKS);
+      const maxScore = Number((exam.questions.length * POS_MARKS).toFixed(0));
+      const attempted = correct + wrong;
+      const accuracy = attempted > 0 ? (correct / attempted) * 100 : 0;
+      const elapsed = DURATION_SEC - exam.secLeft;
+
+      const record = {
+        attemptId: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        userEmail: currentUser ? currentUser.email : 'guest@rankgreed.dev',
+        trackId: exam.trackId,
+        trackName: exam.trackName,
+        score,
+        maxScore,
+        accuracy,
+        correct,
+        wrong,
+        skip,
+        elapsed,
+        dateTaken: new Date().toISOString(),
+        details
+      };
+
+      testHistory = [record, ...testHistory];
+      localStorage.setItem('rg_history_v1', JSON.stringify(testHistory));
+
+      markSeen(exam.trackId, exam.questions.map(q => q.sig));
+      lastResult = { trackId: exam.trackId, score };
+      localStorage.setItem('rg_last_result', JSON.stringify(lastResult));
+
+      const nextSetNum = advanceSetNumber(exam.trackId);
+      prepareNextSet(exam.trackId);
+      displayResultRecord(record);
+
+      document.getElementById('newSetModalBody').innerHTML =
+        `You completed <strong>${exam.trackName} (Set #${exam.setNumber})</strong> with a score of <strong>${score.toFixed(2)} / ${maxScore}</strong>.<br/><br/>A <strong>new set of 50 questions (Set #${nextSetNum}, 90 minutes)</strong> is ready to pop up and start.`;
+      document.getElementById('startNewSetModalBtn').onclick = () => {
+        closeModal('newSetModal');
+        startExam(exam.trackId, nextSetNum);
+      };
+      openModal('newSetModal');
+    }
+
+    migrateOldHistory();
+    document.getElementById('googleClientIdInput').value = localStorage.getItem('rg_google_client_id') || '';
+    syncHeader();
+    go('home');
+  </script>
+</body>
+</html>
